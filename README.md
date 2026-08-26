@@ -20,7 +20,7 @@ GitHub Pages：<https://flameyc.github.io/lord-please-play/>
 
 1. 直接双击 `index.html`。
 2. 使用最新版 Chrome 或 Edge 打开，桌面端建议最大化窗口。
-3. 手机浏览器或后续小程序容器建议横屏游玩。
+3. 当前正式美术与发布验收以电脑端为准，手机适配暂不作为本版本交付范围。
 
 也可以在项目目录启动任意静态文件服务器后访问 `index.html`。
 
@@ -103,19 +103,10 @@ node tests\accessibility-qa.mjs
 - 烟雾测试：`PASS`。
 - 武将矩阵：`PASS`，覆盖 9 名武将的选将与开局，并验证曹操「挟令」、关羽「武圣」、周瑜「火计」的实际技能流程。
 - 无障碍审计：`19 PASS / 0 FAIL / 0 WARN`。
-- Huashu 官方验证：`PASS`；报告见 [`tests/artifacts/huashu-verify/verification-report.md`](tests/artifacts/huashu-verify/verification-report.md)。
+- Huashu 官方验证：`PASS`。
 - 性能与资源审计：`PASS`，未发现页面外链请求、资源 404 或浏览器控制台错误。
 
-截图与状态：
-
-- `tests/artifacts/smoke-game-pass.png`：最终烟雾测试截图，`PASS`。
-- `tests/artifacts/smoke-game-failure.png`：测试失败时的现场截图，用于排障。
-- `tests/artifacts/bc-start-1440x900.png`：B+C 正式版桌面选将页终验截图。
-- `tests/artifacts/bc-desktop-1440x900.png`：B+C 正式版桌面对局页终验截图。
-- `tests/artifacts/bc-start-mobile-844x390.png`：B+C 正式版手机横屏选将页终验截图。
-- `tests/artifacts/bc-mobile-844x390.png`：B+C 正式版手机横屏对局页终验截图。
-
-最终验收结果：桌面端 QA `PASS`、手机横屏 QA `PASS`、完整烟雾测试 `PASS`、武将矩阵 `PASS`、无障碍审计 `PASS`、Huashu 验证 `PASS`、性能与资源审计 `PASS`。
+视觉验收截图会在本地生成到 `tests/artifacts/`，该目录不进入公开仓库。最终验收结果：1440×900 与 1024×768 桌面端 QA `PASS`、完整烟雾测试 `PASS`、武将矩阵 `PASS`、无障碍审计 `PASS`、Huashu 验证 `PASS`、性能与资源审计 `PASS`。
 
 根目录现有 `preview.png`、`setup-preview.png`、`mobile-preview.png` 为改版前截图，不应作为 B+C 正式版验收依据。
 
