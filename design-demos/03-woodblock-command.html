@@ -1,0 +1,1367 @@
+<!doctype html>
+<!--
+  ASSUMPTIONS
+  1. 本文件是 1440×900 的方向初稿，只验证一局标准模式的完整信息层级，不接入正式游戏逻辑。
+  2. 关羽公共领域画像仅用于人物构图验证；吕布、周瑜以军籍式席位呈现，正式版应替换为统一原创武将资产。
+  3. 当前展示态为「轮到关羽」，吕布刚打出两组对子，倍率已到 ×4，关羽未选牌。
+
+  REASONING
+  - form 从「军令状」生长：黑色纵向军令脊柱统领页面，朱砂色只落在霸主、当前命令与主操作上。
+  - form 从「古籍木刻」生长：关羽画像以高对比套色版画处理；标题、席位、倍率像不同规格的活字印版。
+  - form 从「实体牌具」生长：手牌与桌面牌拥有真实厚度、错位和压叠；三个武将席位分别采用告身、檄文、军籍三种骨架。
+  - 本方向刻意不使用通用深色面板、霓虹渐变和同质圆角卡片；视觉系统只用墨黑、朱砂、纸白与联军青玉。
+
+  PLACEHOLDERS
+  - 吕布与周瑜正式原创画像待补；方向稿保留明确的「画像待铸」位置，不挪用第三方游戏立绘。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>主公请出牌 · 古籍木刻与军令状方向</title>
+  <style>
+    :root {
+      --ink: #171512;
+      --ink-soft: #38332c;
+      --paper: #f3f0e7;
+      --paper-deep: #ded7c7;
+      --cinnabar: #b72b20;
+      --cinnabar-dark: #7e1813;
+      --jade: #17665d;
+      --jade-light: #c5ddd4;
+      --gold: #c7a45b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #2a2722;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--ink);
+    }
+
+    .stage {
+      position: relative;
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 82px 330px 758px 270px;
+      grid-template-rows: 100px 614px 186px;
+      background: var(--paper);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .44);
+      isolation: isolate;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      z-index: 20;
+      border: 1px solid rgba(23, 21, 18, .23);
+      pointer-events: none;
+    }
+
+    .rail {
+      grid-column: 1;
+      grid-row: 1 / 4;
+      position: relative;
+      z-index: 2;
+      background: var(--ink);
+      color: var(--paper);
+      border-right: 8px solid var(--cinnabar);
+      overflow: hidden;
+    }
+
+    .rail-seal {
+      width: 58px;
+      height: 58px;
+      margin: 19px 8px 0;
+      display: grid;
+      place-items: center;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border: 3px double var(--paper);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      transform: rotate(-2deg);
+    }
+
+    .rail-copy {
+      position: absolute;
+      top: 112px;
+      left: 21px;
+      height: 510px;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 8px;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .rail-round {
+      position: absolute;
+      left: 12px;
+      bottom: 26px;
+      width: 50px;
+      padding: 12px 5px;
+      border-top: 2px solid var(--paper);
+      border-bottom: 2px solid var(--paper);
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .masthead {
+      grid-column: 2 / 5;
+      grid-row: 1;
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto 244px;
+      align-items: center;
+      min-width: 0;
+      padding: 12px 22px 10px 26px;
+      background: var(--paper);
+      border-bottom: 8px solid var(--ink);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -3px;
+      white-space: nowrap;
+    }
+
+    .brand-title .brand-mark {
+      display: inline-grid;
+      width: 52px;
+      height: 52px;
+      margin-left: 7px;
+      place-items: center;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border: 3px double var(--paper);
+      box-shadow: 0 0 0 2px var(--cinnabar);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 37px;
+      line-height: 1;
+      transform: rotate(1.5deg);
+    }
+
+    .brand-subtitle {
+      margin-left: 20px;
+      padding-left: 18px;
+      border-left: 2px solid var(--ink);
+      font-family: "STSong", "SimSun", serif;
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .round-meta {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-right: 18px;
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .round-meta span {
+      padding: 9px 12px;
+      border-right: 1px solid var(--ink);
+      white-space: nowrap;
+    }
+
+    .round-meta span:last-child {
+      border-right: 0;
+    }
+
+    .turn-order {
+      height: 76px;
+      display: grid;
+      grid-template-columns: 63px 1fr;
+      align-items: stretch;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border: 3px solid var(--ink);
+      transform: rotate(-.5deg);
+    }
+
+    .turn-order .stamp {
+      display: grid;
+      place-items: center;
+      border-right: 3px solid var(--ink);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 25px;
+      font-weight: 900;
+      line-height: .95;
+      text-align: center;
+    }
+
+    .turn-order .turn-copy {
+      padding: 10px 12px 8px;
+    }
+
+    .turn-order small {
+      display: block;
+      margin-bottom: 2px;
+      color: #f3cfc8;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .turn-order strong {
+      display: block;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 27px;
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+
+    .hero-seat {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--paper-deep);
+      border-right: 8px solid var(--ink);
+    }
+
+    .hero-seat::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      right: 17px;
+      bottom: 18px;
+      left: 17px;
+      border: 2px solid var(--ink);
+      pointer-events: none;
+    }
+
+    .hero-kicker {
+      position: absolute;
+      top: 30px;
+      left: 29px;
+      z-index: 3;
+      padding: 7px 10px 6px;
+      color: var(--paper);
+      background: var(--jade);
+      border: 2px solid var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      transform: rotate(-1.5deg);
+    }
+
+    .hero-portrait {
+      position: absolute;
+      top: 18px;
+      right: 17px;
+      left: 17px;
+      height: 454px;
+      overflow: hidden;
+      background: #f1e5bd;
+      border-bottom: 6px solid var(--ink);
+    }
+
+    .hero-portrait::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      right: 0;
+      width: 64px;
+      height: 100%;
+      background: var(--cinnabar);
+      mix-blend-mode: multiply;
+      opacity: .78;
+    }
+
+    .hero-portrait::after {
+      content: "联军\A 前锋";
+      white-space: pre;
+      position: absolute;
+      z-index: 4;
+      top: 96px;
+      right: 16px;
+      color: var(--paper);
+      writing-mode: vertical-rl;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: 5px;
+    }
+
+    .hero-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 40%;
+      filter: grayscale(1) contrast(1.45) brightness(1.04);
+      mix-blend-mode: multiply;
+      transform: scale(1.05);
+    }
+
+    .hero-nameplate {
+      position: absolute;
+      z-index: 3;
+      top: 472px;
+      right: 17px;
+      left: 17px;
+      height: 104px;
+      display: grid;
+      grid-template-columns: 1fr 104px;
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .hero-name {
+      padding: 11px 15px 10px;
+      border-right: 2px solid var(--paper);
+    }
+
+    .hero-name small {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--jade-light);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+
+    .hero-name strong {
+      display: block;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 46px;
+      line-height: 1;
+      letter-spacing: 8px;
+    }
+
+    .hero-score {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      color: var(--paper);
+      background: var(--jade);
+      text-align: center;
+    }
+
+    .hero-score small {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .hero-score strong {
+      margin-top: 2px;
+      font-family: Georgia, serif;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .skill-block {
+      position: absolute;
+      z-index: 3;
+      top: 592px;
+      right: 29px;
+      left: 29px;
+      padding: 0 0 15px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .skill-heading {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .skill-heading strong {
+      display: grid;
+      width: 70px;
+      height: 54px;
+      place-items: center;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border: 3px double var(--paper);
+      box-shadow: 0 0 0 2px var(--cinnabar);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 25px;
+      transform: rotate(-2deg);
+    }
+
+    .skill-heading span {
+      padding-left: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .skill-block p {
+      margin: 0;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+
+    .strategy {
+      position: absolute;
+      z-index: 3;
+      right: 29px;
+      bottom: 34px;
+      left: 29px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      min-height: 56px;
+      color: var(--paper);
+      background: var(--ink);
+      border-left: 8px solid var(--jade);
+      padding: 8px 12px;
+    }
+
+    .strategy-label small {
+      display: block;
+      color: var(--jade-light);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .strategy-label strong {
+      display: block;
+      margin-top: 2px;
+      font-family: Georgia, serif;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .strategy-pips {
+      display: flex;
+      gap: 7px;
+    }
+
+    .strategy-pips i {
+      display: block;
+      width: 20px;
+      height: 20px;
+      background: var(--cinnabar);
+      border: 2px solid var(--paper);
+      transform: rotate(45deg);
+    }
+
+    .strategy-pips i.off {
+      background: transparent;
+    }
+
+    .arena {
+      grid-column: 3;
+      grid-row: 2;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--paper);
+      border-right: 4px solid var(--ink);
+    }
+
+    .arena::before {
+      content: "";
+      position: absolute;
+      top: 148px;
+      right: 0;
+      left: 0;
+      height: 10px;
+      background: var(--cinnabar);
+    }
+
+    .lord-seat {
+      position: absolute;
+      top: 20px;
+      left: 25px;
+      width: 500px;
+      height: 120px;
+      display: grid;
+      grid-template-columns: 112px 1fr 118px;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border: 4px solid var(--ink);
+      box-shadow: 8px 8px 0 var(--ink);
+      transform: rotate(-.65deg);
+      transform-origin: left center;
+    }
+
+    .lord-mark {
+      display: grid;
+      place-items: center;
+      background: var(--paper);
+      color: var(--cinnabar);
+      border-right: 4px solid var(--ink);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .lord-copy {
+      align-self: center;
+      padding-left: 18px;
+    }
+
+    .lord-copy small {
+      display: block;
+      margin-bottom: 3px;
+      color: #f3c7c0;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .lord-copy strong {
+      display: block;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 38px;
+      line-height: 1;
+      letter-spacing: 6px;
+    }
+
+    .lord-copy span {
+      display: block;
+      margin-top: 5px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .lord-score {
+      align-self: stretch;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      border-left: 2px solid var(--paper);
+      text-align: center;
+    }
+
+    .lord-score small {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .lord-score strong {
+      margin-top: 3px;
+      font-family: Georgia, serif;
+      font-size: 27px;
+      line-height: 1;
+    }
+
+    .portrait-placeholder {
+      position: absolute;
+      top: 21px;
+      right: 23px;
+      width: 178px;
+      height: 116px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-soft);
+      background: var(--paper-deep);
+      border: 3px double var(--ink);
+      font-family: "STSong", "SimSun", serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+    }
+
+    .portrait-placeholder::before,
+    .portrait-placeholder::after {
+      content: "";
+      position: absolute;
+      background: var(--ink);
+      opacity: .22;
+    }
+
+    .portrait-placeholder::before {
+      width: 2px;
+      height: 138px;
+      transform: rotate(56deg);
+    }
+
+    .portrait-placeholder::after {
+      width: 2px;
+      height: 138px;
+      transform: rotate(-56deg);
+    }
+
+    .table-title {
+      position: absolute;
+      top: 180px;
+      left: 28px;
+      z-index: 2;
+    }
+
+    .table-title small {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 4px;
+    }
+
+    .table-title h2 {
+      margin: 3px 0 0;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: 3px;
+    }
+
+    .table-title h2 em {
+      color: var(--cinnabar);
+      font-style: normal;
+    }
+
+    .battlefield {
+      position: absolute;
+      top: 237px;
+      right: 24px;
+      bottom: 27px;
+      left: 24px;
+      display: grid;
+      grid-template-columns: 1fr 192px;
+      min-height: 0;
+      background: var(--paper-deep);
+      border: 4px solid var(--ink);
+      box-shadow: inset 0 0 0 7px var(--paper), inset 0 0 0 9px var(--ink);
+    }
+
+    .played-cards {
+      position: relative;
+      min-width: 0;
+      padding: 28px 22px 70px 26px;
+    }
+
+    .played-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0 6px 17px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .played-meta .seat-name {
+      color: var(--cinnabar);
+    }
+
+    .card-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .play-card,
+    .hand-card {
+      position: relative;
+      flex: none;
+      color: var(--ink);
+      background: #fffef9;
+      border: 2px solid var(--ink);
+      border-radius: 3px;
+      box-shadow: 5px 6px 0 rgba(23, 21, 18, .88);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .play-card {
+      width: 78px;
+      height: 116px;
+      padding: 8px 9px;
+    }
+
+    .play-card:nth-child(1) {
+      transform: rotate(-3deg) translateY(5px);
+    }
+
+    .play-card:nth-child(2) {
+      transform: rotate(1deg);
+    }
+
+    .play-card:nth-child(3) {
+      transform: rotate(-1deg) translateY(2px);
+    }
+
+    .play-card:nth-child(4) {
+      transform: rotate(3deg) translateY(6px);
+    }
+
+    .play-card.red,
+    .hand-card.red {
+      color: var(--cinnabar);
+    }
+
+    .play-card .rank {
+      display: block;
+      font-size: 27px;
+      font-weight: 900;
+      line-height: .9;
+    }
+
+    .play-card .suit {
+      display: block;
+      margin-top: 3px;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .play-card .center-suit {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .pair-caption {
+      margin-top: 18px;
+      color: var(--ink-soft);
+      font-family: "STSong", "SimSun", serif;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .multiplier {
+      display: flex;
+      flex-direction: column;
+      color: var(--paper);
+      background: var(--ink);
+      border-left: 4px solid var(--ink);
+    }
+
+    .multiplier-head {
+      padding: 17px 16px 11px;
+      border-bottom: 2px solid var(--paper);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 4px;
+    }
+
+    .multiplier-number {
+      display: grid;
+      min-height: 122px;
+      place-items: center;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border-bottom: 4px solid var(--paper);
+      font-family: Georgia, serif;
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -4px;
+    }
+
+    .multiplier-trail {
+      display: grid;
+      flex: 1;
+      align-content: center;
+      gap: 8px;
+      padding: 13px 14px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .trail-step {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      align-items: center;
+      min-height: 28px;
+      border-bottom: 1px solid rgba(243, 240, 231, .45);
+    }
+
+    .trail-step:last-child {
+      border-bottom: 0;
+    }
+
+    .trail-step b {
+      color: #f1b1a8;
+      font-family: Georgia, serif;
+      font-size: 15px;
+    }
+
+    .command-line {
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      left: 18px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      color: var(--paper);
+      background: var(--jade);
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      transform: rotate(.3deg);
+    }
+
+    .command-line strong {
+      font-family: "STSong", "SimSun", serif;
+      font-size: 17px;
+      letter-spacing: 4px;
+    }
+
+    .flank {
+      grid-column: 4;
+      grid-row: 2;
+      position: relative;
+      overflow: hidden;
+      color: var(--paper);
+      background: var(--ink);
+    }
+
+    .ally-seat {
+      position: absolute;
+      top: 21px;
+      right: 20px;
+      left: 17px;
+      height: 300px;
+      color: var(--ink);
+      background: var(--paper);
+      border: 4px solid var(--jade);
+      box-shadow: 8px 8px 0 var(--jade);
+    }
+
+    .ally-seat .ally-flag {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 60px;
+      height: 126px;
+      display: grid;
+      place-items: center;
+      color: var(--paper);
+      background: var(--jade);
+      writing-mode: vertical-rl;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 5px;
+    }
+
+    .ally-glyph {
+      position: absolute;
+      top: 20px;
+      left: 18px;
+      width: 126px;
+      height: 126px;
+      display: grid;
+      place-items: center;
+      color: var(--jade);
+      background: var(--paper-deep);
+      border: 3px double var(--ink);
+      font-family: "STSong", "SimSun", serif;
+      font-size: 70px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .ally-glyph small {
+      position: absolute;
+      right: 7px;
+      bottom: 6px;
+      color: var(--ink-soft);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .ally-name {
+      position: absolute;
+      top: 166px;
+      right: 18px;
+      left: 18px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .ally-name small {
+      display: block;
+      color: var(--jade);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .ally-name strong {
+      display: block;
+      margin-top: 2px;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 33px;
+      line-height: 1;
+      letter-spacing: 7px;
+    }
+
+    .ally-stats {
+      position: absolute;
+      right: 18px;
+      bottom: 14px;
+      left: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .ally-stats strong {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .campaign-ledger {
+      position: absolute;
+      top: 361px;
+      right: 21px;
+      left: 21px;
+      padding-top: 13px;
+      border-top: 2px solid var(--paper);
+    }
+
+    .campaign-ledger h3 {
+      margin: 0 0 12px;
+      color: var(--paper);
+      font-family: "STSong", "SimSun", serif;
+      font-size: 21px;
+      letter-spacing: 4px;
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      align-items: center;
+      min-height: 38px;
+      border-bottom: 1px solid rgba(243, 240, 231, .33);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .ledger-row .identity {
+      color: var(--jade-light);
+    }
+
+    .ledger-row.lord .identity {
+      color: #f1aaa1;
+    }
+
+    .ledger-row strong {
+      font-family: Georgia, serif;
+      font-size: 18px;
+    }
+
+    .flank-order {
+      position: absolute;
+      right: 19px;
+      bottom: 23px;
+      left: 19px;
+      min-height: 74px;
+      display: grid;
+      grid-template-columns: 68px 1fr;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border: 3px double var(--paper);
+      transform: rotate(1deg);
+    }
+
+    .flank-order b {
+      display: grid;
+      place-items: center;
+      border-right: 2px solid var(--paper);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 27px;
+    }
+
+    .flank-order span {
+      align-self: center;
+      padding-left: 12px;
+      font-family: "STSong", "SimSun", serif;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.45;
+      letter-spacing: 2px;
+    }
+
+    .hand-zone {
+      grid-column: 3 / 5;
+      grid-row: 3;
+      position: relative;
+      overflow: hidden;
+      color: var(--paper);
+      background: var(--ink);
+      border-top: 8px solid var(--cinnabar);
+    }
+
+    .hand-label {
+      position: absolute;
+      top: 8px;
+      left: 22px;
+      z-index: 4;
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .hand-label strong {
+      color: #efada4;
+      font-family: Georgia, serif;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .hand-cards {
+      position: absolute;
+      z-index: 2;
+      left: 18px;
+      bottom: -9px;
+      display: flex;
+      align-items: flex-end;
+      width: 776px;
+      height: 146px;
+      padding-left: 2px;
+    }
+
+    .hand-card {
+      width: 55px;
+      height: 129px;
+      margin-left: -10px;
+      padding: 7px 6px;
+      box-shadow: 4px 5px 0 #080706;
+    }
+
+    .hand-card:first-child {
+      margin-left: 0;
+    }
+
+    .hand-card:nth-child(3n + 1) {
+      transform: translateY(5px) rotate(-1deg);
+    }
+
+    .hand-card:nth-child(3n + 2) {
+      transform: translateY(1px) rotate(.6deg);
+    }
+
+    .hand-card:nth-child(3n) {
+      transform: translateY(3px) rotate(-.4deg);
+    }
+
+    .hand-card .rank {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: .9;
+    }
+
+    .hand-card .suit {
+      display: block;
+      margin-top: 4px;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .hand-card .big-suit {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .hand-card.joker {
+      background: var(--paper-deep);
+    }
+
+    .hand-card.joker .rank {
+      font-family: "STSong", "SimSun", serif;
+      font-size: 17px;
+      line-height: 1.1;
+      writing-mode: vertical-rl;
+      letter-spacing: 2px;
+    }
+
+    .hand-card.joker .big-suit {
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .actions {
+      position: absolute;
+      top: 23px;
+      right: 22px;
+      z-index: 5;
+      width: 230px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 48px 78px;
+      gap: 9px;
+    }
+
+    .action {
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--paper);
+      font-family: "STSong", "SimSun", serif;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      user-select: none;
+    }
+
+    .action.pass {
+      color: var(--paper);
+      background: transparent;
+    }
+
+    .action.hint {
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    .action.play {
+      grid-column: 1 / 3;
+      color: var(--paper);
+      background: var(--cinnabar);
+      border: 4px double var(--paper);
+      box-shadow: 6px 6px 0 #080706;
+      font-size: 30px;
+      letter-spacing: 8px;
+      transform: rotate(-.6deg);
+    }
+
+    .actions-note {
+      position: absolute;
+      right: 23px;
+      bottom: 10px;
+      z-index: 5;
+      width: 230px;
+      color: #cfc8ba;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="主公请出牌完整牌局视觉方向稿">
+    <aside class="rail" aria-label="品牌军令脊柱">
+      <div class="rail-seal">牌</div>
+      <div class="rail-copy">一人称霸　两人结盟　牌局未定　天下未分</div>
+      <div class="rail-round">ROUND<br><strong>01</strong><br>标准局</div>
+    </aside>
+
+    <header class="masthead">
+      <div class="brand-lockup">
+        <h1 class="brand-title">主公请出<span class="brand-mark">牌</span></h1>
+        <div class="brand-subtitle">三人争局 · 武将入阵<br>牌桌即战场</div>
+      </div>
+      <div class="round-meta" aria-label="牌局规则信息">
+        <span>第一轮</span>
+        <span>标准模式</span>
+        <span>底分 50</span>
+      </div>
+      <div class="turn-order" aria-label="当前轮到关羽">
+        <div class="stamp">军<br>令</div>
+        <div class="turn-copy">
+          <small>当前回合</small>
+          <strong>关羽出牌</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-seat" aria-label="关羽玩家席位">
+      <div class="hero-kicker">我方 · 联军</div>
+      <div class="hero-portrait">
+        <img src="assets/guan-yu-public-domain.jpg" alt="清代三国演义版本关羽公共领域画像">
+      </div>
+      <div class="hero-nameplate">
+        <div class="hero-name">
+          <small>蜀 · 前锋</small>
+          <strong>关羽</strong>
+        </div>
+        <div class="hero-score">
+          <small>积分</small>
+          <strong>1000</strong>
+        </div>
+      </div>
+      <div class="skill-block">
+        <div class="skill-heading">
+          <strong>武圣</strong>
+          <span>武将技能 · 可发动</span>
+        </div>
+        <p>消耗 2 谋略，将一张红牌视为当前需要的牌型。</p>
+      </div>
+      <div class="strategy" aria-label="谋略值二之三">
+        <div class="strategy-label">
+          <small>谋略值</small>
+          <strong>2 / 3</strong>
+        </div>
+        <div class="strategy-pips" aria-hidden="true">
+          <i></i><i></i><i class="off"></i>
+        </div>
+      </div>
+    </section>
+
+    <section class="arena" aria-label="中央出牌区域">
+      <article class="lord-seat" aria-label="吕布霸主席位">
+        <div class="lord-mark">霸主</div>
+        <div class="lord-copy">
+          <small>并州 · 骁骑</small>
+          <strong>吕布</strong>
+          <span>手牌 10 张 · 刚刚出牌</span>
+        </div>
+        <div class="lord-score">
+          <small>积分</small>
+          <strong>1000</strong>
+        </div>
+      </article>
+      <div class="portrait-placeholder" aria-label="吕布原创画像待补">画像待铸</div>
+
+      <div class="table-title">
+        <small>最近出牌 · 吕布</small>
+        <h2><em>铁骑双翼</em>　两组对子</h2>
+      </div>
+
+      <div class="battlefield">
+        <div class="played-cards">
+          <div class="played-meta">
+            <span><span class="seat-name">霸主</span> · 吕布</span>
+            <span>压住此牌型即可夺令</span>
+          </div>
+          <div class="card-row" aria-label="吕布打出的两组对子">
+            <div class="play-card red"><span class="rank">9</span><span class="suit">♥</span><span class="center-suit">♥</span></div>
+            <div class="play-card red"><span class="rank">9</span><span class="suit">♦</span><span class="center-suit">♦</span></div>
+            <div class="play-card"><span class="rank">J</span><span class="suit">♠</span><span class="center-suit">♠</span></div>
+            <div class="play-card"><span class="rank">J</span><span class="suit">♣</span><span class="center-suit">♣</span></div>
+          </div>
+          <div class="pair-caption">九成一翼 · 将成一翼</div>
+        </div>
+        <aside class="multiplier" aria-label="当前倍率四倍">
+          <div class="multiplier-head">战局倍率</div>
+          <div class="multiplier-number">×4</div>
+          <div class="multiplier-trail">
+            <div class="trail-step"><b>×1</b><span>开局底倍</span></div>
+            <div class="trail-step"><b>×2</b><span>炸弹 ×2</span></div>
+            <div class="trail-step"><b>×4</b><span>当前生效</span></div>
+          </div>
+        </aside>
+        <div class="command-line">
+          <span>军令已至 · 联军应牌</span>
+          <strong>轮到关羽</strong>
+        </div>
+      </div>
+    </section>
+
+    <aside class="flank" aria-label="周瑜席位与三方积分">
+      <article class="ally-seat" aria-label="周瑜联军席位">
+        <div class="ally-flag">联军</div>
+        <div class="ally-glyph">周<small>画像待铸</small></div>
+        <div class="ally-name">
+          <small>吴 · 都督</small>
+          <strong>周瑜</strong>
+        </div>
+        <div class="ally-stats">
+          <span>手牌<br><strong>17</strong></span>
+          <span>积分<br><strong>1000</strong></span>
+        </div>
+      </article>
+
+      <section class="campaign-ledger" aria-label="三方积分军情簿">
+        <h3>军情簿 · 三方积分</h3>
+        <div class="ledger-row lord"><span class="identity">霸主</span><span>吕布</span><strong>1000</strong></div>
+        <div class="ledger-row"><span class="identity">联军</span><span>周瑜</span><strong>1000</strong></div>
+        <div class="ledger-row"><span class="identity">联军</span><span>关羽</span><strong>1000</strong></div>
+      </section>
+
+      <div class="flank-order">
+        <b>应</b>
+        <span>关羽持令<br>请择牌型</span>
+      </div>
+    </aside>
+
+    <section class="hand-zone" aria-label="关羽的十七张手牌与操作按钮">
+      <div class="hand-label">关羽手牌 <strong>17</strong> 张 · 未选牌</div>
+      <div class="hand-cards">
+        <div class="hand-card"><span class="rank">3</span><span class="suit">♣</span><span class="big-suit">♣</span></div>
+        <div class="hand-card red"><span class="rank">3</span><span class="suit">♦</span><span class="big-suit">♦</span></div>
+        <div class="hand-card red"><span class="rank">4</span><span class="suit">♥</span><span class="big-suit">♥</span></div>
+        <div class="hand-card"><span class="rank">5</span><span class="suit">♠</span><span class="big-suit">♠</span></div>
+        <div class="hand-card red"><span class="rank">6</span><span class="suit">♦</span><span class="big-suit">♦</span></div>
+        <div class="hand-card"><span class="rank">7</span><span class="suit">♣</span><span class="big-suit">♣</span></div>
+        <div class="hand-card red"><span class="rank">8</span><span class="suit">♥</span><span class="big-suit">♥</span></div>
+        <div class="hand-card"><span class="rank">9</span><span class="suit">♠</span><span class="big-suit">♠</span></div>
+        <div class="hand-card red"><span class="rank">10</span><span class="suit">♦</span><span class="big-suit">♦</span></div>
+        <div class="hand-card"><span class="rank">J</span><span class="suit">♣</span><span class="big-suit">♣</span></div>
+        <div class="hand-card red"><span class="rank">Q</span><span class="suit">♥</span><span class="big-suit">♥</span></div>
+        <div class="hand-card"><span class="rank">K</span><span class="suit">♠</span><span class="big-suit">♠</span></div>
+        <div class="hand-card red"><span class="rank">A</span><span class="suit">♦</span><span class="big-suit">♦</span></div>
+        <div class="hand-card"><span class="rank">A</span><span class="suit">♣</span><span class="big-suit">♣</span></div>
+        <div class="hand-card red"><span class="rank">2</span><span class="suit">♥</span><span class="big-suit">♥</span></div>
+        <div class="hand-card joker"><span class="rank">小王</span><span class="big-suit">玄</span></div>
+        <div class="hand-card joker red"><span class="rank">大王</span><span class="big-suit">朱</span></div>
+      </div>
+      <div class="actions" aria-label="出牌操作">
+        <div class="action pass">不出</div>
+        <div class="action hint">提示</div>
+        <div class="action play">出牌</div>
+      </div>
+      <div class="actions-note">红牌可发动「武圣」</div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1254 @@
+<!--
+ASSUMPTIONS
+1. 本页是三方向初稿中的「逻辑二：现实标杆迁移」，只验证 1440×900 桌面牌局构图，不承接正式交互。
+2. 设计规格未明确当前行动者；为完整展示回合优先级，假设「吕布已出牌，轮到关羽应战」，并把这一状态作为全场第一信息。
+3. 只有关羽公共领域画像可用，因此关羽作为唯一图像主角；吕布、周瑜用明确的姓氏军旗席位表达，并诚实标注为阵位，不伪造人物立绘。
+4. 牌例以 9、9 与 J、J 表达「两组对子」；17 张手牌仅作牌面密度和可读性验证，不代表一局可复算牌序。
+
+REASONING
+1. 迁移《欢乐斗地主》的信息原则：三席围绕中央出牌区；最近一手居于视线中心；倍率形成独立爆点；底部三枚按钮承担清晰的主操作层级。
+2. 不迁移任何竞品人物、Logo、卡框、图标、按钮或特效。视觉母题改写为「虎牢关军阵」：敌我军旗夹击、斜向军阵牌毯、军令火漆倍率与前景武将木刻。
+3. 布局刻意采用左侧巨幅关羽 + 上方两翼席位 + 右下技能军令的非对称电影构图，避免常规网页面板或均分三栏。
+4. 材质分层：烟尘世界背景 / 绷紧军阵牌毯 / 漆木席位 / 公共领域木刻 / 象牙纸牌 / 火漆倍率 / 军令操作键。
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1440, initial-scale=1.0" />
+  <title>主公请出牌｜方向 02 · 电影军阵牌桌</title>
+  <style>
+    :root {
+      --ink: #090b09;
+      --ink-soft: #121510;
+      --coal: #1b1a15;
+      --paper: #ead9b4;
+      --paper-bright: #f6e8c7;
+      --paper-dim: #b7a582;
+      --vermilion: #a93227;
+      --vermilion-bright: #e05c3f;
+      --jade: #2f7867;
+      --jade-bright: #70bca2;
+      --brass: #c69a4d;
+      --brass-light: #f1cf83;
+      --shadow: rgba(0, 0, 0, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-width: 1440px;
+      min-height: 900px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--paper-bright);
+      background: #050605;
+      font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      width: 1440px;
+      height: 900px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 63% 20%, rgba(181, 105, 49, 0.23) 0, rgba(111, 66, 38, 0.09) 23%, transparent 47%),
+        radial-gradient(circle at 15% 58%, rgba(47, 120, 103, 0.22) 0, transparent 34%),
+        linear-gradient(168deg, #11120e 0%, #0a0c0a 46%, #050605 100%);
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.24;
+      background:
+        repeating-linear-gradient(102deg, transparent 0 12px, rgba(236, 210, 154, 0.045) 13px, transparent 14px 27px),
+        repeating-linear-gradient(4deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 5px);
+      mix-blend-mode: screen;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      box-shadow: inset 0 0 120px 28px rgba(0, 0, 0, 0.78);
+    }
+
+    .ridge {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 112px;
+      height: 250px;
+      z-index: 2;
+      opacity: 0.42;
+      clip-path: polygon(0 55%, 8% 38%, 16% 58%, 27% 28%, 37% 49%, 46% 20%, 56% 51%, 68% 31%, 78% 56%, 89% 34%, 100% 52%, 100% 100%, 0 100%);
+      background: linear-gradient(180deg, rgba(69, 66, 50, 0.14), rgba(0, 0, 0, 0.83));
+    }
+
+    .ridge.ridge-far {
+      top: 66px;
+      height: 210px;
+      opacity: 0.22;
+      transform: scaleX(-1);
+      background: linear-gradient(180deg, rgba(166, 114, 64, 0.22), rgba(4, 5, 4, 0.76));
+    }
+
+    .brand {
+      position: absolute;
+      left: 38px;
+      top: 28px;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .brand-seal {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      color: #f4d9ae;
+      background: var(--vermilion);
+      border: 2px solid rgba(246, 232, 199, 0.76);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 0 0 4px rgba(59, 15, 12, 0.32);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 34px;
+      font-weight: 800;
+      transform: rotate(-2deg);
+    }
+
+    .brand-seal::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgba(246, 232, 199, 0.45);
+    }
+
+    .brand-name {
+      margin: 0;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.8);
+    }
+
+    .brand-tagline {
+      margin-top: 8px;
+      color: var(--paper-dim);
+      font-family: "FangSong", "STFangsong", serif;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      white-space: nowrap;
+    }
+
+    .round-ribbon {
+      position: absolute;
+      left: 506px;
+      top: 26px;
+      z-index: 20;
+      width: 438px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: var(--paper-dim);
+      font-family: "FangSong", "STFangsong", serif;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    .round-ribbon::before,
+    .round-ribbon::after {
+      content: "";
+      width: 78px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(198, 154, 77, 0.75));
+    }
+
+    .round-ribbon::after {
+      transform: scaleX(-1);
+    }
+
+    .round-ribbon strong {
+      color: var(--paper-bright);
+      font-weight: 700;
+    }
+
+    .score-rail {
+      position: absolute;
+      right: 38px;
+      top: 22px;
+      z-index: 20;
+      width: 402px;
+      height: 58px;
+      display: grid;
+      grid-template-columns: 82px repeat(3, 1fr);
+      align-items: center;
+      border-top: 1px solid rgba(198, 154, 77, 0.52);
+      border-bottom: 1px solid rgba(198, 154, 77, 0.22);
+      background: linear-gradient(90deg, rgba(10, 11, 9, 0.08), rgba(10, 11, 9, 0.88));
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    .score-title {
+      padding-left: 12px;
+      color: var(--brass-light);
+      font-family: "FangSong", "STFangsong", serif;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      line-height: 1.4;
+    }
+
+    .score-item {
+      position: relative;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .score-item + .score-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 1px;
+      height: 30px;
+      background: rgba(234, 217, 180, 0.16);
+    }
+
+    .score-item span {
+      display: block;
+      color: var(--paper-dim);
+      font-size: 12px;
+    }
+
+    .score-item b {
+      display: block;
+      margin-top: 2px;
+      color: var(--paper-bright);
+      font-family: Georgia, serif;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .battlefield {
+      position: absolute;
+      left: 248px;
+      top: 156px;
+      z-index: 4;
+      width: 1142px;
+      height: 574px;
+      overflow: hidden;
+      clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+      background:
+        radial-gradient(ellipse at 59% 42%, rgba(150, 95, 45, 0.25) 0, transparent 34%),
+        repeating-linear-gradient(117deg, rgba(236, 210, 154, 0.024) 0 2px, transparent 2px 29px),
+        linear-gradient(180deg, #1b1b14 0%, #11140f 48%, #0c100c 100%);
+      border-top: 2px solid rgba(198, 154, 77, 0.43);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.62), inset 0 0 80px rgba(0, 0, 0, 0.72);
+    }
+
+    .battlefield::before {
+      content: "";
+      position: absolute;
+      inset: 46px 82px 86px;
+      opacity: 0.24;
+      background:
+        radial-gradient(ellipse at center, transparent 0 27%, rgba(198, 154, 77, 0.7) 27.2% 27.5%, transparent 27.8% 44%, rgba(198, 154, 77, 0.34) 44.2% 44.5%, transparent 44.8%),
+        linear-gradient(36deg, transparent 49.7%, rgba(112, 188, 162, 0.28) 50%, transparent 50.3%),
+        linear-gradient(-31deg, transparent 49.7%, rgba(224, 92, 63, 0.22) 50%, transparent 50.3%);
+      transform: perspective(500px) rotateX(16deg);
+    }
+
+    .battlefield::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 52px;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 54px),
+        linear-gradient(180deg, #2b2319 0%, #100e0b 100%);
+      border-top: 2px solid rgba(198, 154, 77, 0.28);
+      box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.56);
+    }
+
+    .table-axis {
+      position: absolute;
+      left: 710px;
+      top: 188px;
+      z-index: 5;
+      width: 1px;
+      height: 490px;
+      opacity: 0.3;
+      background: linear-gradient(transparent, rgba(198, 154, 77, 0.8) 24%, rgba(198, 154, 77, 0.8) 76%, transparent);
+    }
+
+    .gate-name {
+      position: absolute;
+      left: 278px;
+      top: 218px;
+      z-index: 6;
+      color: rgba(234, 217, 180, 0.34);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 16px;
+      letter-spacing: 0.32em;
+      writing-mode: vertical-rl;
+    }
+
+    .seat {
+      position: absolute;
+      z-index: 12;
+      width: 300px;
+      height: 116px;
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      align-items: center;
+      padding: 12px 28px 12px 14px;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.48);
+    }
+
+    .seat-lubu {
+      left: 304px;
+      top: 100px;
+      clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%, 7% 50%);
+      background:
+        linear-gradient(90deg, rgba(77, 20, 16, 0.98), rgba(31, 16, 13, 0.95)),
+        var(--vermilion);
+      border-left: 4px solid var(--vermilion-bright);
+    }
+
+    .seat-zhou {
+      right: 142px;
+      top: 100px;
+      padding-left: 28px;
+      clip-path: polygon(12% 0, 100% 0, 93% 50%, 100% 100%, 12% 100%, 0 50%);
+      background:
+        linear-gradient(90deg, rgba(15, 33, 28, 0.96), rgba(17, 69, 57, 0.98)),
+        var(--jade);
+      border-right: 4px solid var(--jade-bright);
+    }
+
+    .seat-avatar {
+      position: relative;
+      width: 66px;
+      height: 86px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--paper-bright);
+      background: rgba(7, 8, 7, 0.54);
+      border: 1px solid rgba(234, 217, 180, 0.42);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 42px;
+      font-weight: 800;
+    }
+
+    .seat-avatar::before,
+    .seat-avatar::after {
+      content: "";
+      position: absolute;
+      width: 110px;
+      height: 1px;
+      background: rgba(234, 217, 180, 0.22);
+      transform: rotate(-33deg);
+    }
+
+    .seat-avatar::after {
+      transform: rotate(33deg);
+    }
+
+    .seat-avatar span {
+      position: relative;
+      z-index: 2;
+    }
+
+    .seat-copy {
+      min-width: 0;
+    }
+
+    .seat-kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+      color: var(--paper-dim);
+      font-size: 12px;
+      letter-spacing: 0.15em;
+    }
+
+    .identity {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      color: #fff2da;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      border: 1px solid currentColor;
+    }
+
+    .identity.red {
+      color: #ff9277;
+    }
+
+    .identity.jade {
+      color: #8fd2b9;
+    }
+
+    .seat-name {
+      margin: 0;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: 0.1em;
+    }
+
+    .seat-meta {
+      display: flex;
+      gap: 14px;
+      margin-top: 7px;
+      color: var(--paper-dim);
+      font-size: 14px;
+    }
+
+    .seat-meta b {
+      color: var(--paper-bright);
+      font-weight: 700;
+    }
+
+    .enemy-hand {
+      position: absolute;
+      z-index: 9;
+      top: 195px;
+      display: flex;
+      gap: 3px;
+      height: 35px;
+    }
+
+    .enemy-hand span {
+      width: 13px;
+      height: 31px;
+      transform: skewY(-7deg);
+      background: linear-gradient(90deg, #29241b, #746044 60%, #1a1712);
+      border-top: 1px solid rgba(241, 207, 131, 0.58);
+      box-shadow: -2px 4px 5px rgba(0, 0, 0, 0.38);
+    }
+
+    .enemy-hand-lubu {
+      left: 382px;
+    }
+
+    .enemy-hand-zhou {
+      right: 224px;
+      transform: scaleX(-1);
+    }
+
+    .turn-baton {
+      position: absolute;
+      left: 612px;
+      top: 222px;
+      z-index: 14;
+      width: 336px;
+      height: 43px;
+      display: grid;
+      grid-template-columns: 1fr 44px 1fr;
+      align-items: center;
+      text-align: center;
+      color: var(--paper-dim);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      background: linear-gradient(90deg, transparent, rgba(5, 6, 5, 0.87) 18%, rgba(5, 6, 5, 0.87) 82%, transparent);
+      border-top: 1px solid rgba(198, 154, 77, 0.38);
+      border-bottom: 1px solid rgba(198, 154, 77, 0.2);
+    }
+
+    .turn-baton b {
+      color: var(--brass-light);
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .turn-baton strong {
+      color: var(--jade-bright);
+      font-size: 14px;
+    }
+
+    .last-play {
+      position: absolute;
+      left: 535px;
+      top: 276px;
+      z-index: 13;
+      width: 500px;
+      height: 274px;
+      text-align: center;
+    }
+
+    .play-kicker {
+      color: var(--vermilion-bright);
+      font-family: "FangSong", "STFangsong", serif;
+      font-size: 13px;
+      letter-spacing: 0.22em;
+    }
+
+    .play-title {
+      margin: 7px 0 3px;
+      color: var(--paper-bright);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-shadow: 0 7px 22px rgba(0, 0, 0, 0.9);
+    }
+
+    .play-subtitle {
+      color: var(--paper-dim);
+      font-size: 14px;
+      letter-spacing: 0.12em;
+    }
+
+    .played-cards {
+      position: relative;
+      width: 342px;
+      height: 148px;
+      margin: 15px auto 0;
+    }
+
+    .card {
+      position: absolute;
+      width: 78px;
+      height: 116px;
+      padding: 8px 8px 6px;
+      color: #171713;
+      text-align: left;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.62), transparent 34%),
+        var(--paper-bright);
+      border: 1px solid #d3bb87;
+      border-radius: 6px;
+      box-shadow: 0 15px 20px rgba(0, 0, 0, 0.48), inset 0 0 0 3px rgba(112, 80, 38, 0.08);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .card.red-card {
+      color: #aa2f26;
+    }
+
+    .card .rank {
+      display: block;
+      font-size: 29px;
+      font-weight: 800;
+      line-height: 0.92;
+    }
+
+    .card .suit {
+      display: block;
+      margin-top: 2px;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .card .suit-big {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-size: 38px;
+      opacity: 0.87;
+      transform: rotate(180deg);
+    }
+
+    .played-cards .card:nth-child(1) {
+      left: 8px;
+      top: 17px;
+      transform: rotate(-8deg);
+    }
+
+    .played-cards .card:nth-child(2) {
+      left: 83px;
+      top: 4px;
+      transform: rotate(-2deg);
+    }
+
+    .played-cards .card:nth-child(4) {
+      left: 181px;
+      top: 3px;
+      transform: rotate(3deg);
+    }
+
+    .played-cards .card:nth-child(5) {
+      left: 256px;
+      top: 17px;
+      transform: rotate(9deg);
+    }
+
+    .pair-divider {
+      position: absolute;
+      left: 165px;
+      top: 18px;
+      width: 1px;
+      height: 108px;
+      background: linear-gradient(transparent, rgba(198, 154, 77, 0.9), transparent);
+    }
+
+    .multiplier {
+      position: absolute;
+      left: 1037px;
+      top: 254px;
+      z-index: 16;
+      width: 176px;
+      height: 176px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      transform: rotate(3deg);
+    }
+
+    .multiplier::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      clip-path: polygon(50% 0, 59% 15%, 74% 7%, 78% 25%, 96% 24%, 88% 42%, 100% 52%, 83% 61%, 89% 79%, 70% 78%, 62% 97%, 49% 84%, 35% 100%, 29% 80%, 9% 86%, 16% 66%, 0 55%, 18% 45%, 5% 28%, 25% 25%, 26% 6%, 43% 17%);
+      background:
+        radial-gradient(circle, #e5b85f 0 29%, #a63624 30% 59%, rgba(62, 19, 14, 0.88) 60% 100%);
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.68));
+    }
+
+    .multiplier::after {
+      content: "";
+      position: absolute;
+      inset: 32px;
+      border: 1px solid rgba(255, 231, 178, 0.6);
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 5px rgba(83, 22, 15, 0.45);
+    }
+
+    .multiplier-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .multiplier-label {
+      display: block;
+      color: #fff0cf;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+    }
+
+    .multiplier-value {
+      display: block;
+      margin-top: -2px;
+      color: #fff1c7;
+      font-family: Georgia, serif;
+      font-size: 61px;
+      font-weight: 800;
+      line-height: 0.96;
+      text-shadow: 0 3px 0 rgba(82, 22, 16, 0.76);
+    }
+
+    .bomb-track {
+      position: absolute;
+      left: 953px;
+      top: 407px;
+      z-index: 15;
+      width: 134px;
+      height: 2px;
+      transform: rotate(-19deg);
+      transform-origin: left center;
+      border-top: 2px dashed rgba(224, 92, 63, 0.82);
+      filter: drop-shadow(0 0 7px rgba(224, 92, 63, 0.55));
+    }
+
+    .bomb-track::before,
+    .bomb-track::after {
+      content: "";
+      position: absolute;
+      top: -5px;
+      width: 8px;
+      height: 8px;
+      background: var(--vermilion-bright);
+      transform: rotate(45deg);
+    }
+
+    .bomb-track::before {
+      left: 0;
+    }
+
+    .bomb-track::after {
+      right: 0;
+    }
+
+    .bomb-label {
+      position: absolute;
+      left: 951px;
+      top: 421px;
+      z-index: 17;
+      padding: 5px 9px;
+      color: #ffad8e;
+      background: rgba(45, 15, 12, 0.9);
+      border-bottom: 1px solid var(--vermilion-bright);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      transform: rotate(-3deg);
+    }
+
+    .formation {
+      position: absolute;
+      z-index: 6;
+      display: grid;
+      grid-template-columns: repeat(7, 9px);
+      gap: 8px 12px;
+      opacity: 0.5;
+      transform: skewX(-7deg);
+    }
+
+    .formation span {
+      width: 9px;
+      height: 19px;
+      clip-path: polygon(0 0, 100% 18%, 100% 100%, 0 100%);
+    }
+
+    .formation-red {
+      left: 422px;
+      top: 462px;
+    }
+
+    .formation-red span {
+      background: linear-gradient(#c14e38, #401913);
+    }
+
+    .formation-jade {
+      right: 164px;
+      top: 474px;
+      transform: skewX(7deg) scaleX(-1);
+    }
+
+    .formation-jade span {
+      background: linear-gradient(#64aa92, #183d34);
+    }
+
+    .hero-portrait {
+      position: absolute;
+      left: -20px;
+      top: 166px;
+      z-index: 18;
+      width: 430px;
+      height: 706px;
+      pointer-events: none;
+    }
+
+    .hero-portrait::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 46px;
+      width: 370px;
+      height: 612px;
+      clip-path: polygon(0 12%, 42% 0, 100% 14%, 89% 91%, 28% 100%, 0 86%);
+      background:
+        linear-gradient(160deg, rgba(54, 139, 115, 0.52), rgba(20, 40, 33, 0.12) 50%, rgba(0, 0, 0, 0.62)),
+        repeating-linear-gradient(90deg, rgba(234, 217, 180, 0.06) 0 1px, transparent 1px 9px);
+      filter: drop-shadow(20px 28px 32px rgba(0, 0, 0, 0.56));
+    }
+
+    .hero-portrait::after {
+      content: "關";
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      z-index: 0;
+      color: rgba(112, 188, 162, 0.1);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 210px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .hero-portrait img {
+      position: absolute;
+      left: 10px;
+      top: 58px;
+      z-index: 1;
+      width: 392px;
+      height: 535px;
+      object-fit: cover;
+      object-position: 50% 50%;
+      opacity: 0.91;
+      filter: sepia(0.9) saturate(0.68) contrast(1.3) brightness(0.84);
+      mix-blend-mode: screen;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 79%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 8%, #000 79%, transparent 100%);
+    }
+
+    .hero-nameplate {
+      position: absolute;
+      left: 54px;
+      top: 592px;
+      z-index: 3;
+      width: 288px;
+      padding: 18px 20px 17px;
+      color: var(--paper-bright);
+      background: linear-gradient(90deg, rgba(5, 9, 7, 0.96), rgba(12, 26, 22, 0.88) 74%, transparent);
+      border-left: 4px solid var(--jade-bright);
+      box-shadow: 12px 18px 28px rgba(0, 0, 0, 0.44);
+    }
+
+    .hero-turn {
+      color: var(--jade-bright);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+    }
+
+    .hero-name {
+      margin: 4px 0 6px;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 45px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.16em;
+      text-shadow: 0 5px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--paper-dim);
+      font-size: 14px;
+    }
+
+    .hero-meta b {
+      color: var(--paper-bright);
+    }
+
+    .skill-order {
+      position: absolute;
+      right: 35px;
+      top: 574px;
+      z-index: 22;
+      width: 316px;
+      height: 165px;
+      padding: 18px 22px 16px 26px;
+      clip-path: polygon(0 0, 94% 0, 100% 18%, 100% 100%, 6% 100%, 0 82%);
+      background:
+        linear-gradient(135deg, rgba(38, 31, 23, 0.98), rgba(12, 14, 11, 0.98)),
+        var(--coal);
+      border-left: 4px solid var(--brass);
+      box-shadow: 0 22px 36px rgba(0, 0, 0, 0.58), inset 0 0 35px rgba(198, 154, 77, 0.08);
+    }
+
+    .skill-order::after {
+      content: "技";
+      position: absolute;
+      right: 19px;
+      top: 12px;
+      color: rgba(198, 154, 77, 0.15);
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 84px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .skill-topline {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .skill-kicker {
+      color: var(--brass-light);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+    }
+
+    .skill-name {
+      margin-top: 2px;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.12em;
+    }
+
+    .strategy {
+      position: relative;
+      z-index: 2;
+      text-align: right;
+    }
+
+    .strategy-label {
+      display: block;
+      color: var(--paper-dim);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .strategy-value {
+      display: block;
+      color: var(--jade-bright);
+      font-family: Georgia, serif;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .strategy-pips {
+      display: flex;
+      justify-content: flex-end;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .strategy-pips i {
+      width: 26px;
+      height: 4px;
+      background: rgba(234, 217, 180, 0.18);
+    }
+
+    .strategy-pips i.on {
+      background: var(--jade-bright);
+      box-shadow: 0 0 10px rgba(112, 188, 162, 0.38);
+    }
+
+    .skill-description {
+      position: relative;
+      z-index: 2;
+      max-width: 250px;
+      margin: 13px 0 0;
+      color: #d7c8a8;
+      font-family: "FangSong", "STFangsong", serif;
+      font-size: 14px;
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+
+    .skill-description strong {
+      color: #ffbd92;
+    }
+
+    .hand-label {
+      position: absolute;
+      left: 358px;
+      bottom: 153px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--paper-dim);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+    }
+
+    .hand-label::after {
+      content: "";
+      width: 90px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(112, 188, 162, 0.7), transparent);
+    }
+
+    .hand-label b {
+      color: var(--paper-bright);
+      font-family: Georgia, serif;
+      font-size: 18px;
+    }
+
+    .hand {
+      position: absolute;
+      left: 348px;
+      bottom: 5px;
+      z-index: 24;
+      width: 758px;
+      height: 148px;
+    }
+
+    .hand-card {
+      position: absolute;
+      left: var(--x);
+      bottom: var(--y);
+      width: 68px;
+      height: 108px;
+      padding: 8px 7px;
+      color: #161510;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.66), transparent 34%),
+        var(--paper-bright);
+      border: 1px solid #cfb57e;
+      border-radius: 6px;
+      box-shadow: -5px 10px 13px rgba(0, 0, 0, 0.52), inset 0 0 0 3px rgba(98, 65, 28, 0.07);
+      transform: rotate(var(--r));
+      transform-origin: 50% 100%;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    .hand-card.red-card {
+      color: #aa2f26;
+    }
+
+    .hand-card.selected {
+      bottom: calc(var(--y) + 20px);
+      border: 2px solid var(--jade-bright);
+      box-shadow: 0 0 0 3px rgba(112, 188, 162, 0.18), -5px 12px 18px rgba(0, 0, 0, 0.58);
+    }
+
+    .hand-card .rank {
+      display: block;
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 0.9;
+    }
+
+    .hand-card .suit {
+      display: block;
+      margin-top: 3px;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .hand-card .corner-mark {
+      position: absolute;
+      right: 7px;
+      bottom: 6px;
+      font-size: 28px;
+      transform: rotate(180deg);
+      opacity: 0.8;
+    }
+
+    .actions {
+      position: absolute;
+      right: 34px;
+      bottom: 25px;
+      z-index: 28;
+      display: grid;
+      grid-template-columns: 88px 88px 126px;
+      gap: 10px;
+    }
+
+    .action-button {
+      height: 58px;
+      display: grid;
+      place-items: center;
+      color: var(--paper-bright);
+      border: 0;
+      clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-shadow: 0 2px 7px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.44);
+    }
+
+    .action-pass {
+      background: linear-gradient(180deg, #3a342a, #171713);
+      outline: 1px solid rgba(234, 217, 180, 0.32);
+    }
+
+    .action-hint {
+      color: #e6d6b4;
+      background: linear-gradient(180deg, #456f62, #19382f);
+    }
+
+    .action-play {
+      position: relative;
+      font-size: 20px;
+      background:
+        linear-gradient(180deg, rgba(255, 142, 102, 0.22), transparent 48%),
+        linear-gradient(180deg, #c64531, #7f1e17);
+      box-shadow: 0 13px 28px rgba(119, 27, 20, 0.48), inset 0 0 0 2px rgba(255, 213, 164, 0.18);
+    }
+
+    .action-play::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 8px;
+      height: 1px;
+      background: rgba(255, 231, 191, 0.46);
+    }
+
+    .footer-note {
+      position: absolute;
+      left: 34px;
+      bottom: 18px;
+      z-index: 30;
+      color: rgba(234, 217, 180, 0.48);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="《主公请出牌》电影军阵牌桌方向稿">
+    <div class="ridge ridge-far" aria-hidden="true"></div>
+    <div class="ridge" aria-hidden="true"></div>
+
+    <header class="brand" aria-label="主公请出牌">
+      <div class="brand-seal" aria-hidden="true">牌</div>
+      <div>
+        <h1 class="brand-name">主公请出牌</h1>
+        <div class="brand-tagline">一人称霸，两人结盟</div>
+      </div>
+    </header>
+
+    <div class="round-ribbon" aria-label="第一轮，标准模式，底分五十">
+      <span><strong>第一轮</strong> · 标准模式 · 底分 50</span>
+    </div>
+
+    <aside class="score-rail" aria-label="三方积分">
+      <div class="score-title">军功<br />积分</div>
+      <div class="score-item"><span>关羽</span><b>1000</b></div>
+      <div class="score-item"><span>吕布</span><b>1000</b></div>
+      <div class="score-item"><span>周瑜</span><b>1000</b></div>
+    </aside>
+
+    <div class="battlefield" aria-hidden="true"></div>
+    <div class="table-axis" aria-hidden="true"></div>
+    <div class="gate-name" aria-hidden="true">虎牢关 · 军阵牌毯</div>
+
+    <section class="seat seat-lubu" aria-label="吕布，霸主，1000分，10张牌">
+      <div class="seat-avatar" aria-hidden="true"><span>吕</span></div>
+      <div class="seat-copy">
+        <div class="seat-kicker"><span class="identity red">霸主</span><span>敌阵 · 上家</span></div>
+        <h2 class="seat-name">吕 布</h2>
+        <div class="seat-meta"><span><b>1000</b> 分</span><span><b>10</b> 张牌</span></div>
+      </div>
+    </section>
+
+    <div class="enemy-hand enemy-hand-lubu" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <section class="seat seat-zhou" aria-label="周瑜，联军，1000分，17张牌">
+      <div class="seat-avatar" aria-hidden="true"><span>周</span></div>
+      <div class="seat-copy">
+        <div class="seat-kicker"><span class="identity jade">联军</span><span>盟阵 · 下家</span></div>
+        <h2 class="seat-name">周 瑜</h2>
+        <div class="seat-meta"><span><b>1000</b> 分</span><span><b>17</b> 张牌</span></div>
+      </div>
+    </section>
+
+    <div class="enemy-hand enemy-hand-zhou" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="turn-baton" aria-label="吕布已出牌，轮到关羽应战">
+      <span>吕布已出牌</span><b>→</b><strong>关羽应战</strong>
+    </div>
+
+    <section class="last-play" aria-label="吕布打出铁骑双翼，两组对子">
+      <div class="play-kicker">最近出牌 · 吕布</div>
+      <h2 class="play-title">铁骑双翼</h2>
+      <div class="play-subtitle">两组对子，压住中军</div>
+      <div class="played-cards" aria-label="九对与J对">
+        <div class="card"><span class="rank">9</span><span class="suit">♠</span><span class="suit-big">♠</span></div>
+        <div class="card red-card"><span class="rank">9</span><span class="suit">♥</span><span class="suit-big">♥</span></div>
+        <div class="pair-divider" aria-hidden="true"></div>
+        <div class="card"><span class="rank">J</span><span class="suit">♣</span><span class="suit-big">♣</span></div>
+        <div class="card red-card"><span class="rank">J</span><span class="suit">♦</span><span class="suit-big">♦</span></div>
+      </div>
+    </section>
+
+    <aside class="multiplier" aria-label="当前倍率四倍">
+      <div class="multiplier-inner">
+        <span class="multiplier-label">当前倍率</span>
+        <strong class="multiplier-value">×4</strong>
+      </div>
+    </aside>
+    <div class="bomb-track" aria-hidden="true"></div>
+    <div class="bomb-label">炸弹 ×2</div>
+
+    <div class="formation formation-red" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="formation formation-jade" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <section class="hero-portrait" aria-label="玩家关羽，联军，1000分">
+      <img src="assets/guan-yu-public-domain.jpg" alt="清代《三国演义》版本关羽公共领域画像" />
+      <div class="hero-nameplate">
+        <div class="hero-turn">轮到你 · 中军应战</div>
+        <h2 class="hero-name">关 羽</h2>
+        <div class="hero-meta"><span class="identity jade">联军</span><span><b>1000</b> 分</span></div>
+      </div>
+    </section>
+
+    <aside class="skill-order" aria-label="武圣技能，谋略二比三">
+      <div class="skill-topline">
+        <div>
+          <div class="skill-kicker">武将技能 · 消耗 2</div>
+          <div class="skill-name">武 圣</div>
+        </div>
+        <div class="strategy">
+          <span class="strategy-label">谋略</span>
+          <strong class="strategy-value">2/3</strong>
+          <div class="strategy-pips" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+        </div>
+      </div>
+      <p class="skill-description">消耗 <strong>2 谋略</strong>，将一张红牌视为当前需要的牌型。</p>
+    </aside>
+
+    <div class="hand-label"><span>关羽手牌</span><b>17</b><span>张</span></div>
+    <section class="hand" aria-label="关羽的十七张手牌">
+      <div class="hand-card" style="--x:0px;--y:0px;--r:-12deg"><span class="rank">3</span><span class="suit">♣</span><span class="corner-mark">♣</span></div>
+      <div class="hand-card red-card" style="--x:42px;--y:7px;--r:-10deg"><span class="rank">4</span><span class="suit">♦</span><span class="corner-mark">♦</span></div>
+      <div class="hand-card" style="--x:84px;--y:13px;--r:-8deg"><span class="rank">5</span><span class="suit">♠</span><span class="corner-mark">♠</span></div>
+      <div class="hand-card red-card" style="--x:126px;--y:18px;--r:-7deg"><span class="rank">6</span><span class="suit">♥</span><span class="corner-mark">♥</span></div>
+      <div class="hand-card red-card selected" style="--x:168px;--y:22px;--r:-5deg"><span class="rank">7</span><span class="suit">♦</span><span class="corner-mark">♦</span></div>
+      <div class="hand-card" style="--x:210px;--y:26px;--r:-4deg"><span class="rank">8</span><span class="suit">♣</span><span class="corner-mark">♣</span></div>
+      <div class="hand-card red-card" style="--x:252px;--y:29px;--r:-2deg"><span class="rank">9</span><span class="suit">♥</span><span class="corner-mark">♥</span></div>
+      <div class="hand-card" style="--x:294px;--y:31px;--r:-1deg"><span class="rank">10</span><span class="suit">♠</span><span class="corner-mark">♠</span></div>
+      <div class="hand-card red-card" style="--x:336px;--y:32px;--r:0deg"><span class="rank">J</span><span class="suit">♦</span><span class="corner-mark">♦</span></div>
+      <div class="hand-card" style="--x:378px;--y:31px;--r:1deg"><span class="rank">J</span><span class="suit">♣</span><span class="corner-mark">♣</span></div>
+      <div class="hand-card red-card" style="--x:420px;--y:29px;--r:2deg"><span class="rank">Q</span><span class="suit">♥</span><span class="corner-mark">♥</span></div>
+      <div class="hand-card" style="--x:462px;--y:26px;--r:4deg"><span class="rank">K</span><span class="suit">♠</span><span class="corner-mark">♠</span></div>
+      <div class="hand-card red-card" style="--x:504px;--y:22px;--r:5deg"><span class="rank">K</span><span class="suit">♦</span><span class="corner-mark">♦</span></div>
+      <div class="hand-card" style="--x:546px;--y:18px;--r:7deg"><span class="rank">A</span><span class="suit">♣</span><span class="corner-mark">♣</span></div>
+      <div class="hand-card red-card" style="--x:588px;--y:13px;--r:8deg"><span class="rank">A</span><span class="suit">♥</span><span class="corner-mark">♥</span></div>
+      <div class="hand-card" style="--x:630px;--y:7px;--r:10deg"><span class="rank">2</span><span class="suit">♠</span><span class="corner-mark">♠</span></div>
+      <div class="hand-card red-card" style="--x:672px;--y:0px;--r:12deg"><span class="rank">2</span><span class="suit">♥</span><span class="corner-mark">♥</span></div>
+    </section>
+
+    <nav class="actions" aria-label="牌局操作">
+      <button class="action-button action-pass" type="button">不出</button>
+      <button class="action-button action-hint" type="button">提示</button>
+      <button class="action-button action-play" type="button">出牌</button>
+    </nav>
+
+    <div class="footer-note">方向稿 02 · 虎牢关电影军阵</div>
+  </main>
+</body>
+</html>

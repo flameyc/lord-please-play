@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080a08">
+  <meta name="description" content="《主公请出牌》是一款融合三国武将技能与斗地主规则的三人网页卡牌游戏。">
+  <title>主公请出牌</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23b62a22'/%3E%3Crect x='2' y='2' width='28' height='28' rx='2' fill='none' stroke='%23f4e6c5' stroke-width='1.5'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='21' font-weight='700' font-family='serif' fill='%23fff4d8'%3E牌%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!--
+    已确认方向：B 的电影感英雄牌桌 × C 的朱砂木刻军令。
+    玩法、关键 ID 与事件契约保持不变；正式武将美术来自 assets/art 的原创图集。
+  -->
+  <main id="app">
+    <section id="start-screen" class="start-screen">
+      <div class="start-mist mist-a"></div>
+      <div class="start-mist mist-b"></div>
+      <div class="title-seal">牌</div>
+      <p class="eyebrow">三国 · 技能 · 斗地主</p>
+      <h1>主公<br><span>请出牌</span></h1>
+      <p class="slogan">一人称霸，两人结盟。牌局未定，天下未分。</p>
+
+      <div class="setup-panel">
+        <div class="match-overview">
+          <div>
+            <span id="setup-round" class="modal-kicker">积分赛 · 第一轮</span>
+            <strong id="setup-objective">先选择本轮阵营</strong>
+          </div>
+          <div id="setup-scores" class="setup-scores"></div>
+        </div>
+        <div class="mode-selector">
+          <span>比赛模式</span>
+          <button class="mode-option selected" data-mode="standard" aria-pressed="true"><b>标准</b><small>底分50 · 最高×8</small></button>
+          <button class="mode-option" data-mode="fast" aria-pressed="false"><b>快速</b><small>底分100 · 最高×16</small></button>
+          <i id="mode-lock-note">开赛后本场锁定</i>
+        </div>
+        <div class="setup-step">
+          <div class="step-heading"><b>壹</b><span>选择身份</span></div>
+          <div id="role-options" class="role-options" aria-label="选择本轮阵营">
+            <button class="choice-card" data-role="lord" aria-pressed="false">
+              <span class="choice-icon">霸</span>
+              <strong>成为霸主</strong>
+              <small>本轮目标：独自率先出完全部手牌</small>
+            </button>
+            <button class="choice-card" data-role="ally" aria-pressed="false">
+              <span class="choice-icon ally-icon">盟</span>
+              <strong>加入联军</strong>
+              <small>本轮目标：联军任一人率先出完手牌</small>
+            </button>
+          </div>
+        </div>
+
+        <div id="general-step" class="setup-step locked-step">
+          <div class="step-heading"><b>贰</b><span id="pool-title">选择武将 · 请先选择阵营</span></div>
+          <div id="general-options" class="general-options" aria-label="选择本轮武将">
+            <p class="pool-placeholder">阵营决定后，将开启对应武将池</p>
+          </div>
+        </div>
+
+        <button id="start-btn" class="primary-btn" disabled><span>请先完成阵营与武将选择</span><i>→</i></button>
+        <p id="setup-note" class="setup-note">三方初始积分1000 · 标准底分50 · 任一玩家积分归零时比赛结束</p>
+      </div>
+    </section>
+
+    <section id="game-screen" class="game-screen hidden">
+      <div class="grain"></div>
+      <header class="topbar">
+        <div class="brand"><span class="mini-seal">牌</span><b>主公请出牌</b></div>
+        <div class="round-state"><span id="round-label">第一轮</span><i></i><strong id="phase-label">群雄逐鹿</strong><em id="mode-label" class="mode-label">标准</em><em id="multiplier-label">倍率 ×1</em></div>
+        <div class="top-actions">
+          <button id="help-btn" class="icon-btn" aria-label="玩法说明">?</button>
+          <button id="sound-btn" class="icon-btn" aria-label="音效开关">♪</button>
+          <button id="restart-btn" class="text-btn">新积分赛</button>
+        </div>
+      </header>
+
+      <div class="table-layout">
+        <aside class="battle-log-wrap">
+          <h2><span></span>军情战报</h2>
+          <div id="battle-log" class="battle-log" aria-live="polite"></div>
+        </aside>
+
+        <section class="battlefield">
+          <div class="mountain mountain-a"></div>
+          <div class="mountain mountain-b"></div>
+          <div class="river"></div>
+
+          <article id="seat-1" class="seat seat-left"></article>
+          <article id="seat-2" class="seat seat-right"></article>
+
+          <div class="center-stage">
+            <div id="turn-banner" class="turn-banner" aria-live="polite">等待开局</div>
+            <div id="last-play" class="last-play">
+              <p>战场尚无出牌</p>
+              <div class="mini-cards"></div>
+            </div>
+            <div id="action-callout" class="action-callout"></div>
+          </div>
+
+          <div class="bottom-cards" aria-label="霸主底牌">
+            <span>天命底牌</span>
+            <div id="kitty-cards"></div>
+          </div>
+        </section>
+
+        <aside class="rules-rail">
+          <div id="settlement-preview" class="settlement-preview">
+            <span>实时战果</span>
+            <strong>胜 +100</strong>
+            <b>负 -100</b>
+            <small>按当前倍率预估</small>
+          </div>
+          <div class="multiplier-panel">
+            <span>倍率轨迹</span>
+            <div id="multiplier-history" class="multiplier-history">
+              <p><i>×1</i> 初始倍率</p>
+            </div>
+          </div>
+          <div class="rule-card accent">
+            <span class="rule-number">倍</span>
+            <b>炸弹翻倍</b>
+            <small id="multiplier-rule">标准模式最高×8</small>
+          </div>
+        </aside>
+      </div>
+
+      <section class="player-zone">
+        <div id="player-identity" class="player-identity"></div>
+
+        <div class="hand-wrap">
+          <div class="hand-meta">
+            <span id="hand-count">手牌 17</span>
+            <span id="selection-info">点击手牌进行选择</span>
+          </div>
+          <div id="player-hand" class="player-hand" aria-label="你的手牌"></div>
+        </div>
+
+        <div class="control-panel">
+          <button id="skill-btn" class="skill-btn">
+            <span class="skill-glyph">技</span>
+            <span><strong id="skill-name">选择武将后显示技能</strong><small id="skill-cost">当前谋略 0/3</small></span>
+          </button>
+          <div class="main-controls">
+            <button id="pass-btn" class="secondary-btn">不出</button>
+            <button id="hint-btn" class="secondary-btn">提示</button>
+            <button id="play-btn" class="play-btn">出牌</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="游戏信息">
+      <div class="modal-card">
+        <button id="modal-close" class="modal-close" aria-label="关闭弹窗">×</button>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

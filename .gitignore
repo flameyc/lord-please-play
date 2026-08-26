@@ -1,0 +1,16 @@
+# 本地备份与视觉验收产物
+archive/
+tests/artifacts/
+
+# 仅用于设计对标的第三方参考图，不进入公开仓库
+design-demos/reference-only/
+design-demos/screenshots/
+design-demos/*.png
+
+# 当前正式版只发布电脑端资产
+assets/art/*-mobile.webp
+
+# 常见本地缓存
+.DS_Store
+Thumbs.db
+node_modules/

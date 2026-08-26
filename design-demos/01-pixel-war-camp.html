@@ -1,0 +1,1250 @@
+<!--
+assumptions:
+1. 这是三方向初稿中的“逻辑一”，秒数轮盘已确定为网页风格库第 9 项：Pixel-Game Side-Scroller；本文件只验证视觉方向，不承载正式游戏逻辑。
+2. 画面固定为 1440×900，优先服务桌面浏览器 50—80cm 观看距离；所有核心状态在首屏完整可见，不依赖滚动与悬停。
+3. 共用公共领域关羽画像用于玩家主角构图；吕布、周瑜暂以高级街机角色徽记表达，避免把关羽素材误充为其他武将。
+reasoning:
+1. 视觉母题来自“虎牢关军阵”：三名玩家不是围桌卡片，而是横版战役里的左右守关席位与底部出征角色，中央出牌区成为军阵交锋线。
+2. 像素感通过 4px 网格、阶梯切角、有限色阶、纸张抖动和街机 HUD 建立；字体与信息密度保持成熟竞技感，避免幼稚 8-bit 换皮。
+3. 信息优先级按规范处理：当前行动与最近出牌 > 倍率 > 手牌与操作 > 积分 > 战报说明。
+placeholders:
+1. 吕布、周瑜的原创武将像尚未制作，本方向稿使用名字徽记和剪影感色块作为诚实占位；正式版需替换为统一画风半身像。
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440, initial-scale=1">
+  <title>主公请出牌｜像素军阵方向稿</title>
+  <style>
+    :root {
+      --ink-0: #0b0c0a;
+      --ink-1: #141611;
+      --ink-2: #20231a;
+      --ink-3: #343729;
+      --paper: #eadcad;
+      --paper-dim: #b9aa7e;
+      --gold: #e5b85b;
+      --gold-hot: #ffd77d;
+      --red: #a53a2e;
+      --red-hot: #df5b3d;
+      --red-dark: #51201d;
+      --jade: #3c9c87;
+      --jade-hot: #70cbb2;
+      --jade-dark: #183e38;
+      --smoke: #6d705c;
+      --white: #fff5d6;
+      --black: #070806;
+      --pixel: 4px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      width: 1440px;
+      height: 900px;
+      margin: 0;
+      overflow: hidden;
+      background: var(--black);
+      color: var(--paper);
+      font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+
+    body {
+      position: relative;
+      font-size: 16px;
+    }
+
+    .stage {
+      position: relative;
+      width: 1440px;
+      height: 900px;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, #343328 0 13%, #25271f 13% 36%, #171a15 36% 100%);
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: .18;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, .46) 3px 4px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px);
+      mix-blend-mode: multiply;
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      z-index: 41;
+      border: 4px solid #050604;
+      box-shadow:
+        inset 0 0 0 4px #4b4937,
+        inset 0 0 0 8px #171812;
+      pointer-events: none;
+    }
+
+    .pixel-cut {
+      clip-path: polygon(
+        8px 0, calc(100% - 8px) 0,
+        calc(100% - 8px) 4px, 100% 4px,
+        100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+        calc(100% - 4px) 100%, 8px 100%,
+        8px calc(100% - 4px), 0 calc(100% - 4px),
+        0 8px, 4px 8px, 4px 4px, 8px 4px
+      );
+    }
+
+    .top-hud {
+      position: absolute;
+      inset: 12px 12px auto;
+      height: 90px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: 320px 250px 235px 1fr;
+      align-items: stretch;
+      background: #11130f;
+      border-bottom: 4px solid #070806;
+      box-shadow: 0 4px 0 #4b4938, 0 8px 0 rgba(0,0,0,.7);
+    }
+
+    .brand {
+      position: relative;
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      border-right: 4px solid #343629;
+      background:
+        linear-gradient(90deg, rgba(165,58,46,.23), transparent 72%),
+        #151711;
+    }
+
+    .seal {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      background: var(--red);
+      border: 4px solid #62251f;
+      box-shadow: 4px 4px 0 #090a08, inset 0 0 0 3px #d65b42;
+      font: 900 30px/1 "STKaiti", "KaiTi", serif;
+    }
+
+    .seal::before,
+    .seal::after {
+      content: "";
+      position: absolute;
+      background: #79251f;
+    }
+
+    .seal::before { width: 8px; height: 4px; right: -8px; top: 8px; }
+    .seal::after { width: 4px; height: 8px; left: 8px; bottom: -8px; }
+
+    .brand-title {
+      margin: 0;
+      color: var(--white);
+      font: 900 25px/1.05 "STKaiti", "KaiTi", serif;
+      letter-spacing: .12em;
+      text-shadow: 3px 3px 0 #481d18;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      margin-top: 7px;
+      color: var(--paper-dim);
+      font-size: 12px;
+      letter-spacing: .14em;
+      white-space: nowrap;
+    }
+
+    .match-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-right: 4px solid #343629;
+      background: #181a14;
+    }
+
+    .meta-cell {
+      min-width: 0;
+      padding: 15px 14px 10px;
+      border-right: 2px solid #292c21;
+      color: var(--paper-dim);
+      font-size: 12px;
+      letter-spacing: .1em;
+    }
+
+    .meta-cell:last-child { border-right: 0; }
+
+    .meta-cell b {
+      display: block;
+      margin-top: 6px;
+      color: var(--white);
+      font-size: 18px;
+      letter-spacing: .04em;
+    }
+
+    .multiplier {
+      position: relative;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      align-items: center;
+      padding: 10px 13px;
+      border-right: 4px solid #343629;
+      background: #1b1811;
+    }
+
+    .multi-num {
+      color: var(--gold-hot);
+      font: 900 45px/.8 "Arial Black", Impact, sans-serif;
+      letter-spacing: -.07em;
+      text-shadow: 4px 4px 0 #6a3b18;
+    }
+
+    .multi-copy {
+      color: var(--paper-dim);
+      font-size: 12px;
+      line-height: 1.45;
+      letter-spacing: .08em;
+    }
+
+    .multi-copy strong {
+      display: block;
+      color: var(--white);
+      font-size: 15px;
+    }
+
+    .battle-trace {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 13px 28px 13px 18px;
+      background:
+        repeating-linear-gradient(135deg, rgba(229,184,91,.06) 0 6px, transparent 6px 12px),
+        #13150f;
+    }
+
+    .trace-label {
+      margin-right: auto;
+      color: var(--paper-dim);
+      font-size: 12px;
+      letter-spacing: .13em;
+    }
+
+    .trace-step {
+      padding: 7px 10px;
+      color: #bfb387;
+      border: 2px solid #4c4a36;
+      background: #1d1f17;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .trace-arrow {
+      color: #6d705c;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .trace-step.bomb {
+      color: #ffd6b7;
+      border-color: var(--red-hot);
+      background: #542119;
+      box-shadow: 3px 3px 0 #080906;
+    }
+
+    .trace-step.current {
+      color: #17140d;
+      border-color: var(--gold-hot);
+      background: var(--gold);
+      box-shadow: 3px 3px 0 #6b401a;
+    }
+
+    .battlefield {
+      position: absolute;
+      inset: 102px 12px 270px;
+      z-index: 2;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(224,176,84,.08), transparent 24%),
+        linear-gradient(180deg, #32342a 0 43%, #24261e 43% 62%, #171914 62% 100%);
+    }
+
+    .sun-disc {
+      position: absolute;
+      left: 670px;
+      top: 38px;
+      width: 112px;
+      height: 112px;
+      opacity: .7;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 4px, rgba(59,39,22,.3) 4px 8px),
+        #c48750;
+      box-shadow: 8px 8px 0 rgba(44,24,18,.45);
+    }
+
+    .mountains {
+      position: absolute;
+      inset: 80px 0 auto;
+      height: 145px;
+      background: #20231c;
+      clip-path: polygon(0 75%, 7% 42%, 13% 64%, 22% 18%, 30% 62%, 38% 31%, 46% 68%, 54% 27%, 64% 65%, 74% 16%, 83% 57%, 91% 29%, 100% 67%, 100% 100%, 0 100%);
+      box-shadow: inset 0 -18px 0 #171a15;
+    }
+
+    .wall {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 142px;
+      height: 146px;
+      opacity: .82;
+      background:
+        linear-gradient(90deg, transparent 0 8%, #24271e 8% 12%, transparent 12% 88%, #24271e 88% 92%, transparent 92%),
+        repeating-linear-gradient(90deg, #25281f 0 60px, #1b1e18 60px 64px),
+        #25281f;
+      border-top: 8px solid #393b2d;
+      box-shadow: 0 -4px 0 #12140f, inset 0 18px 0 rgba(255,255,255,.03);
+    }
+
+    .wall::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -24px;
+      height: 24px;
+      background: repeating-linear-gradient(90deg, #35382a 0 36px, transparent 36px 52px);
+    }
+
+    .road {
+      position: absolute;
+      left: 250px;
+      right: 250px;
+      bottom: -55px;
+      height: 290px;
+      background:
+        repeating-linear-gradient(90deg, rgba(234,220,173,.035) 0 44px, transparent 44px 88px),
+        linear-gradient(180deg, #37362a, #1c1d17 70%);
+      clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+      border-top: 4px solid #55513a;
+    }
+
+    .dust {
+      position: absolute;
+      left: 315px;
+      right: 315px;
+      bottom: 80px;
+      height: 70px;
+      opacity: .25;
+      background:
+        radial-gradient(circle at 10% 55%, #d5ad68 0 4px, transparent 5px),
+        radial-gradient(circle at 28% 25%, #d5ad68 0 6px, transparent 7px),
+        radial-gradient(circle at 52% 64%, #d5ad68 0 5px, transparent 6px),
+        radial-gradient(circle at 78% 20%, #d5ad68 0 7px, transparent 8px),
+        radial-gradient(circle at 92% 63%, #d5ad68 0 4px, transparent 5px);
+      filter: blur(1px);
+    }
+
+    .flag {
+      position: absolute;
+      top: 92px;
+      width: 76px;
+      height: 112px;
+      z-index: 2;
+      color: var(--white);
+      display: grid;
+      place-items: start center;
+      padding-top: 17px;
+      font: 900 25px/1 "STKaiti", "KaiTi", serif;
+      text-shadow: 2px 2px 0 #111;
+      box-shadow: 7px 7px 0 rgba(0,0,0,.35);
+      clip-path: polygon(0 0, 100% 0, 100% 82%, 72% 100%, 48% 83%, 25% 100%, 0 82%);
+    }
+
+    .flag::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: -28px;
+      width: 8px;
+      height: 168px;
+      background: #0d0e0b;
+      box-shadow: 4px 0 0 #605b40;
+    }
+
+    .flag-left { left: 72px; background: var(--red); }
+    .flag-right { right: 72px; background: var(--jade-dark); }
+
+    .opponent {
+      position: absolute;
+      top: 104px;
+      z-index: 8;
+      width: 318px;
+      height: 242px;
+      color: var(--paper);
+    }
+
+    .opponent.lubu { left: 98px; }
+    .opponent.zhouyu { right: 98px; }
+
+    .opponent-shell {
+      position: absolute;
+      inset: 20px 0 0;
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      border: 4px solid #090a08;
+      box-shadow: 8px 8px 0 rgba(0,0,0,.58), inset 0 0 0 4px #454536;
+      background: #171914;
+    }
+
+    .zhouyu .opponent-shell { grid-template-columns: 1fr 126px; }
+
+    .opponent.active .opponent-shell {
+      box-shadow:
+        8px 8px 0 rgba(0,0,0,.58),
+        0 0 0 4px var(--red-hot),
+        inset 0 0 0 4px #5c2b24;
+    }
+
+    .turn-tab {
+      position: absolute;
+      left: 14px;
+      top: 0;
+      z-index: 3;
+      height: 28px;
+      padding: 5px 12px 0;
+      color: #fff2d5;
+      background: var(--red-hot);
+      border: 3px solid #090a08;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .14em;
+      box-shadow: 4px 4px 0 rgba(0,0,0,.4);
+    }
+
+    .turn-tab::after {
+      content: "";
+      position: absolute;
+      right: -12px;
+      bottom: -3px;
+      border-style: solid;
+      border-width: 14px 0 0 12px;
+      border-color: transparent transparent transparent #090a08;
+    }
+
+    .portrait-mark {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 4px, transparent 4px 8px),
+        #2b211c;
+      border-right: 4px solid #090a08;
+    }
+
+    .zhouyu .portrait-mark {
+      grid-column: 2;
+      grid-row: 1;
+      border-right: 0;
+      border-left: 4px solid #090a08;
+      background:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 4px, transparent 4px 8px),
+        #153a34;
+    }
+
+    .portrait-mark::before {
+      content: "";
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      top: 32px;
+      background: #0e0f0c;
+      box-shadow:
+        -20px 68px 0 18px #0e0f0c,
+        20px 68px 0 18px #0e0f0c,
+        0 96px 0 30px #0e0f0c;
+      transform: rotate(45deg);
+      opacity: .72;
+    }
+
+    .portrait-mark strong {
+      position: relative;
+      z-index: 2;
+      margin-top: -18px;
+      color: #efc8aa;
+      font: 900 68px/1 "STKaiti", "KaiTi", serif;
+      text-shadow: 4px 4px 0 #441914;
+    }
+
+    .zhouyu .portrait-mark strong {
+      color: #a9e0cf;
+      text-shadow: 4px 4px 0 #0d2824;
+    }
+
+    .portrait-placeholder {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      z-index: 3;
+      color: rgba(255,245,214,.58);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-align: center;
+    }
+
+    .opponent-info {
+      position: relative;
+      min-width: 0;
+      padding: 25px 18px 14px;
+      background:
+        repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 5px, transparent 5px 10px),
+        #1a1c16;
+    }
+
+    .zhouyu .opponent-info {
+      grid-column: 1;
+      grid-row: 1;
+      text-align: right;
+    }
+
+    .warrior-name {
+      margin: 0;
+      color: var(--white);
+      font: 900 30px/1 "STKaiti", "KaiTi", serif;
+      letter-spacing: .08em;
+      text-shadow: 3px 3px 0 #111;
+    }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .zhouyu .identity-row { justify-content: flex-end; }
+
+    .identity {
+      padding: 4px 8px;
+      border: 2px solid currentColor;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+
+    .identity.overlord { color: #ff8c70; background: #391916; }
+    .identity.alliance { color: #83d7c1; background: #13332e; }
+
+    .score {
+      margin-top: 17px;
+      color: var(--paper-dim);
+      font-size: 12px;
+      letter-spacing: .12em;
+    }
+
+    .score b {
+      display: block;
+      margin-top: 4px;
+      color: var(--gold-hot);
+      font: 900 25px/1 "Arial Black", sans-serif;
+      letter-spacing: .03em;
+    }
+
+    .deck-count {
+      position: absolute;
+      right: 14px;
+      bottom: 13px;
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      color: var(--paper-dim);
+      font-size: 12px;
+    }
+
+    .zhouyu .deck-count { right: auto; left: 14px; }
+
+    .card-stack {
+      position: relative;
+      width: 34px;
+      height: 43px;
+      border: 3px solid #0a0b09;
+      background:
+        repeating-linear-gradient(45deg, #9a372d 0 4px, #55231e 4px 8px);
+      box-shadow: -4px 4px 0 #d8c891, -8px 8px 0 #171812;
+    }
+
+    .zhouyu .card-stack {
+      background: repeating-linear-gradient(45deg, #327c6c 0 4px, #163b35 4px 8px);
+    }
+
+    .deck-count strong {
+      color: var(--white);
+      font-size: 17px;
+    }
+
+    .combat-panel {
+      position: absolute;
+      left: 448px;
+      top: 122px;
+      z-index: 12;
+      width: 520px;
+      height: 345px;
+    }
+
+    .combat-panel::before,
+    .combat-panel::after {
+      content: "";
+      position: absolute;
+      top: 36px;
+      bottom: 20px;
+      width: 12px;
+      background: #090a08;
+      box-shadow: inset 4px 0 0 #696044;
+    }
+
+    .combat-panel::before { left: -12px; }
+    .combat-panel::after { right: -12px; transform: scaleX(-1); }
+
+    .combat-head {
+      position: absolute;
+      inset: 0 28px auto;
+      z-index: 3;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      color: #fff3d6;
+      border: 4px solid #090a08;
+      background: var(--red-dark);
+      box-shadow: 0 4px 0 #733128;
+    }
+
+    .combat-head span {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .16em;
+    }
+
+    .combat-head strong {
+      font-size: 15px;
+      letter-spacing: .08em;
+    }
+
+    .combat-body {
+      position: absolute;
+      inset: 28px 0 0;
+      padding: 50px 26px 24px;
+      border: 4px solid #090a08;
+      background:
+        linear-gradient(180deg, rgba(224,175,91,.1), transparent 35%),
+        repeating-linear-gradient(0deg, transparent 0 11px, rgba(0,0,0,.1) 11px 12px),
+        #2d3025;
+      box-shadow:
+        8px 8px 0 rgba(0,0,0,.5),
+        inset 0 0 0 4px #57543e,
+        inset 0 0 0 8px #1a1c16;
+      text-align: center;
+    }
+
+    .combat-kicker {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .18em;
+    }
+
+    .move-name {
+      margin: 5px 0 3px;
+      color: var(--white);
+      font: 900 31px/1.15 "STKaiti", "KaiTi", serif;
+      letter-spacing: .15em;
+      text-shadow: 3px 3px 0 #4c211b;
+    }
+
+    .move-desc {
+      margin: 0;
+      color: #c7bd98;
+      font-size: 14px;
+      letter-spacing: .06em;
+    }
+
+    .played-cards {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .played-card {
+      position: relative;
+      width: 62px;
+      height: 88px;
+      padding: 7px 6px;
+      color: #181713;
+      border: 3px solid #0b0c09;
+      background:
+        repeating-linear-gradient(135deg, rgba(100,80,40,.06) 0 3px, transparent 3px 7px),
+        #eee2b8;
+      box-shadow: 4px 4px 0 #816c3f;
+      font: 900 22px/1 "Georgia", serif;
+      text-align: left;
+    }
+
+    .played-card.red-card { color: #9d3027; }
+    .played-card:nth-child(1) { transform: translateY(4px) rotate(-3deg); }
+    .played-card:nth-child(2) { transform: translateY(-2px) rotate(2deg); }
+    .played-card:nth-child(3) { margin-left: 14px; transform: translateY(-1px) rotate(-2deg); }
+    .played-card:nth-child(4) { transform: translateY(4px) rotate(3deg); }
+
+    .played-card span {
+      display: block;
+      margin-top: 4px;
+      font-size: 19px;
+    }
+
+    .played-card::after {
+      content: attr(data-pair);
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      color: rgba(24,23,19,.32);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    .turn-pulse {
+      position: absolute;
+      left: 544px;
+      bottom: 22px;
+      z-index: 14;
+      width: 328px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: #fff0dc;
+      border: 3px solid #0b0c09;
+      background: #6d251f;
+      box-shadow: 5px 5px 0 #090a07;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: .13em;
+    }
+
+    .turn-pulse i {
+      width: 9px;
+      height: 9px;
+      background: var(--gold-hot);
+      box-shadow: 0 0 0 3px #34130f, 4px 4px 0 #0a0b08;
+    }
+
+    .player-zone {
+      position: absolute;
+      inset: auto 12px 12px;
+      z-index: 20;
+      height: 258px;
+      background:
+        linear-gradient(180deg, #202219 0 10px, #13150f 10px 100%);
+      border-top: 4px solid #070806;
+      box-shadow: 0 -4px 0 #56513a, 0 -10px 20px rgba(0,0,0,.55);
+    }
+
+    .player-zone::before {
+      content: "";
+      position: absolute;
+      left: 252px;
+      right: 292px;
+      bottom: 22px;
+      height: 44px;
+      background:
+        repeating-linear-gradient(90deg, #4e3925 0 36px, #39281b 36px 40px),
+        #4e3925;
+      border: 4px solid #090a07;
+      box-shadow: inset 0 5px 0 #735236, 5px 5px 0 rgba(0,0,0,.5);
+    }
+
+    .player-card {
+      position: absolute;
+      left: 0;
+      top: -50px;
+      width: 258px;
+      height: 308px;
+      overflow: hidden;
+      border: 4px solid #080907;
+      background: var(--jade-dark);
+      box-shadow: 8px 0 0 rgba(0,0,0,.46), inset 0 0 0 4px #4c9f86;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, calc(100% - 16px) 8px, 100% 8px, 100% 100%, 0 100%);
+    }
+
+    .player-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 32%;
+      filter: sepia(1) contrast(1.45) brightness(.72) saturate(.45);
+      image-rendering: pixelated;
+    }
+
+    .player-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background:
+        linear-gradient(180deg, rgba(24,62,56,.14) 0 35%, rgba(10,22,19,.9) 88%),
+        repeating-linear-gradient(0deg, transparent 0 3px, rgba(20,57,50,.24) 3px 5px);
+      mix-blend-mode: multiply;
+    }
+
+    .player-identity {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      z-index: 3;
+      padding: 6px 9px;
+      color: #b5f0df;
+      border: 2px solid var(--jade-hot);
+      background: rgba(10,31,27,.9);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .14em;
+    }
+
+    .player-copy {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 15px;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .player-copy h2 {
+      margin: 0;
+      color: var(--white);
+      font: 900 34px/1 "STKaiti", "KaiTi", serif;
+      letter-spacing: .12em;
+      text-shadow: 3px 3px 0 #102c27;
+    }
+
+    .player-score {
+      color: var(--paper-dim);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .player-score b {
+      display: block;
+      margin-top: 4px;
+      color: var(--gold-hot);
+      font: 900 22px/1 "Arial Black", sans-serif;
+    }
+
+    .skill-panel {
+      position: absolute;
+      left: 274px;
+      top: 14px;
+      width: 406px;
+      height: 74px;
+      display: grid;
+      grid-template-columns: 110px 1fr 96px;
+      align-items: stretch;
+      border: 3px solid #080907;
+      background: #22241b;
+      box-shadow: 5px 5px 0 rgba(0,0,0,.55), inset 0 0 0 3px #484735;
+    }
+
+    .skill-name {
+      display: grid;
+      place-items: center;
+      color: #16120b;
+      background: var(--gold);
+      border-right: 3px solid #080907;
+      font: 900 24px/1 "STKaiti", "KaiTi", serif;
+      letter-spacing: .12em;
+      text-shadow: 1px 1px 0 #ffe0a0;
+    }
+
+    .skill-desc {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      color: #ddd1a7;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .strategy {
+      display: grid;
+      place-items: center;
+      border-left: 3px solid #080907;
+      background: #172b26;
+      color: #9edbc9;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .1em;
+    }
+
+    .strategy strong {
+      display: block;
+      margin-top: 2px;
+      color: var(--white);
+      font: 900 19px/1 "Arial Black", sans-serif;
+      letter-spacing: .04em;
+    }
+
+    .strategy-dots {
+      display: flex;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .strategy-dots i {
+      width: 8px;
+      height: 8px;
+      background: var(--jade-hot);
+      box-shadow: 2px 2px 0 #08110f;
+    }
+
+    .strategy-dots i.off { background: #3a4b42; }
+
+    .hand-label {
+      position: absolute;
+      left: 700px;
+      top: 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--paper-dim);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+    }
+
+    .hand-label strong {
+      color: var(--white);
+      font-size: 17px;
+      letter-spacing: .04em;
+    }
+
+    .hand-label::after {
+      content: "";
+      width: 216px;
+      height: 2px;
+      background: #494838;
+      box-shadow: 0 3px 0 #0a0b08;
+    }
+
+    .hand {
+      position: absolute;
+      left: 276px;
+      top: 98px;
+      width: 824px;
+      height: 136px;
+      display: flex;
+      align-items: flex-end;
+      padding-left: 2px;
+    }
+
+    .card {
+      position: relative;
+      flex: 0 0 60px;
+      width: 60px;
+      height: 122px;
+      margin-left: -13px;
+      padding: 8px 7px;
+      color: #181713;
+      border: 3px solid #090a08;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.28), transparent 22%),
+        repeating-linear-gradient(135deg, rgba(115,88,43,.055) 0 3px, transparent 3px 7px),
+        #f0e4ba;
+      box-shadow: 4px 4px 0 #745f39;
+      font: 900 22px/.9 "Georgia", serif;
+      transition: none;
+    }
+
+    .card:first-child { margin-left: 0; }
+    .card.red-suit { color: #a13028; }
+    .card span {
+      display: block;
+      margin-top: 6px;
+      font-size: 20px;
+    }
+
+    .card small {
+      position: absolute;
+      right: 5px;
+      bottom: 7px;
+      color: rgba(20,20,17,.36);
+      font-size: 12px;
+      font-family: "Microsoft YaHei", sans-serif;
+      writing-mode: vertical-rl;
+    }
+
+    .card:nth-child(4n+1) { transform: translateY(7px) rotate(-1.8deg); }
+    .card:nth-child(4n+2) { transform: translateY(2px) rotate(-.6deg); }
+    .card:nth-child(4n+3) { transform: translateY(0) rotate(.6deg); }
+    .card:nth-child(4n+4) { transform: translateY(5px) rotate(1.4deg); }
+
+    .card.joker {
+      background:
+        repeating-linear-gradient(45deg, rgba(165,58,46,.08) 0 4px, transparent 4px 8px),
+        #efe0b1;
+      font-size: 17px;
+      line-height: 1.1;
+      writing-mode: vertical-rl;
+      letter-spacing: .08em;
+    }
+
+    .card.joker.dark { color: #20211b; }
+    .card.joker.hot { color: #a13028; }
+
+    .actions {
+      position: absolute;
+      right: 20px;
+      top: 26px;
+      width: 264px;
+      height: 204px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 58px 124px;
+      gap: 12px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 3px solid #080907;
+      color: var(--paper);
+      background: #2b2c22;
+      box-shadow: 4px 4px 0 #070806, inset 0 0 0 3px #4a4938;
+      font: 900 16px/1 "Microsoft YaHei", sans-serif;
+      letter-spacing: .13em;
+      text-align: center;
+    }
+
+    .action-btn.hint {
+      color: #b4eadb;
+      background: var(--jade-dark);
+      box-shadow: 4px 4px 0 #070806, inset 0 0 0 3px #347963;
+    }
+
+    .action-btn.play {
+      grid-column: 1 / -1;
+      position: relative;
+      color: #1e150a;
+      background:
+        repeating-linear-gradient(135deg, rgba(255,255,255,.09) 0 5px, transparent 5px 10px),
+        var(--gold);
+      box-shadow: 6px 6px 0 #6a3519, inset 0 0 0 4px #ffd980;
+      font: 900 29px/1 "STKaiti", "KaiTi", serif;
+      letter-spacing: .2em;
+      text-shadow: 1px 1px 0 #ffe4a8;
+    }
+
+    .action-btn.play::before {
+      content: "ENTER";
+      position: absolute;
+      top: 9px;
+      right: 12px;
+      color: rgba(56,36,14,.62);
+      font: 900 12px/1 "Arial Black", sans-serif;
+      letter-spacing: .08em;
+    }
+
+    .action-btn.play::after {
+      content: "整军出阵";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 13px;
+      color: rgba(56,36,14,.7);
+      font: 800 12px/1 "Microsoft YaHei", sans-serif;
+      letter-spacing: .22em;
+    }
+
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="主公请出牌像素军阵完整对局画面">
+    <header class="top-hud">
+      <section class="brand" aria-label="游戏品牌">
+        <div class="seal" aria-hidden="true">牌</div>
+        <div>
+          <h1 class="brand-title">主公请出牌</h1>
+          <div class="brand-sub">虎牢关 · 军阵牌局</div>
+        </div>
+      </section>
+
+      <section class="match-meta" aria-label="对局信息">
+        <div class="meta-cell">战局<strong>第一轮</strong></div>
+        <div class="meta-cell">规则<strong>标准 · 50底分</strong></div>
+      </section>
+
+      <section class="multiplier" aria-label="当前倍率四倍">
+        <div class="multi-num">×4</div>
+        <div class="multi-copy"><strong>当前倍率</strong>战火已升阶</div>
+      </section>
+
+      <section class="battle-trace" aria-label="倍率变化轨迹">
+        <span class="trace-label">战势轨迹</span>
+        <span class="trace-step">基础 ×1</span>
+        <span class="trace-arrow">›</span>
+        <span class="trace-step bomb">炸弹 ×2</span>
+        <span class="trace-arrow">›</span>
+        <span class="trace-step current">当前 ×4</span>
+      </section>
+    </header>
+
+    <section class="battlefield" aria-label="虎牢关横版战场">
+      <div class="sun-disc" aria-hidden="true"></div>
+      <div class="mountains" aria-hidden="true"></div>
+      <div class="wall" aria-hidden="true"></div>
+      <div class="road" aria-hidden="true"></div>
+      <div class="dust" aria-hidden="true"></div>
+      <div class="flag flag-left" aria-hidden="true">霸</div>
+      <div class="flag flag-right" aria-hidden="true">盟</div>
+
+      <article class="opponent lubu active" aria-label="吕布，霸主，1000分，10张牌，正在行动">
+        <div class="turn-tab">当前行动</div>
+        <div class="opponent-shell pixel-cut">
+          <div class="portrait-mark" aria-label="吕布原创像位待补">
+            <strong>吕</strong>
+            <span class="portrait-placeholder">虎牢关守将</span>
+          </div>
+          <div class="opponent-info">
+            <h2 class="warrior-name">吕布</h2>
+            <div class="identity-row">
+              <span class="identity overlord">霸主</span>
+              <span>守关</span>
+            </div>
+            <div class="score">积分<b>1000</b></div>
+            <div class="deck-count">
+              <div class="card-stack" aria-hidden="true"></div>
+              <span><strong>10</strong> 张牌</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="opponent zhouyu" aria-label="周瑜，联军，1000分，17张牌">
+        <div class="opponent-shell pixel-cut">
+          <div class="opponent-info">
+            <h2 class="warrior-name">周瑜</h2>
+            <div class="identity-row">
+              <span>策应</span>
+              <span class="identity alliance">联军</span>
+            </div>
+            <div class="score">积分<b>1000</b></div>
+            <div class="deck-count">
+              <div class="card-stack" aria-hidden="true"></div>
+              <span><strong>17</strong> 张牌</span>
+            </div>
+          </div>
+          <div class="portrait-mark" aria-label="周瑜原创像位待补">
+            <strong>瑜</strong>
+            <span class="portrait-placeholder">江东都督</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="combat-panel" aria-label="最近出牌：吕布打出铁骑双翼，两组对子">
+        <div class="combat-head pixel-cut">
+          <span>最近出牌</span>
+          <strong>吕布 · 霸主</strong>
+        </div>
+        <div class="combat-body pixel-cut">
+          <div class="combat-kicker">战法判定 · 两组对子</div>
+          <h2 class="move-name">铁骑双翼</h2>
+          <p class="move-desc">双翼并进，封锁中央牌路</p>
+          <div class="played-cards" aria-label="九点一对与J一对">
+            <div class="played-card">9<span>♠</span></div>
+            <div class="played-card">9<span>♣</span></div>
+            <div class="played-card red-card">J<span>♦</span></div>
+            <div class="played-card red-card">J<span>♥</span></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="turn-pulse pixel-cut" aria-label="当前等待吕布行动">
+        <i aria-hidden="true"></i>
+        吕布行动中 · 等待战令
+        <i aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <section class="player-zone" aria-label="关羽玩家操作区">
+      <article class="player-card" aria-label="关羽，联军，1000分">
+        <img src="assets/guan-yu-public-domain.jpg" alt="清代《三国演义》版本关羽公共领域画像">
+        <div class="player-identity">联军 · 我方</div>
+        <div class="player-copy">
+          <h2>关羽</h2>
+          <div class="player-score">积分<b>1000</b></div>
+        </div>
+      </article>
+
+      <article class="skill-panel pixel-cut" aria-label="武圣技能，谋略二点，共三点">
+        <div class="skill-name">武圣</div>
+        <div class="skill-desc">消耗 2 谋略，将一张红牌视为当前需要的牌型</div>
+        <div class="strategy">
+          <span>谋略<strong>2 / 3</strong></span>
+          <span class="strategy-dots" aria-hidden="true"><i></i><i></i><i class="off"></i></span>
+        </div>
+      </article>
+
+      <div class="hand-label"><span>当前手牌</span><strong>17 张</strong></div>
+
+      <div class="hand" aria-label="十七张手牌">
+        <div class="card"><b>3</b><span>♣</span><small>一</small></div>
+        <div class="card red-suit"><b>4</b><span>♦</span><small>二</small></div>
+        <div class="card"><b>5</b><span>♠</span><small>三</small></div>
+        <div class="card red-suit"><b>6</b><span>♥</span><small>四</small></div>
+        <div class="card"><b>7</b><span>♣</span><small>五</small></div>
+        <div class="card red-suit"><b>7</b><span>♥</span><small>六</small></div>
+        <div class="card red-suit"><b>8</b><span>♦</span><small>七</small></div>
+        <div class="card"><b>9</b><span>♠</span><small>八</small></div>
+        <div class="card red-suit"><b>10</b><span>♥</span><small>九</small></div>
+        <div class="card"><b>J</b><span>♣</span><small>十</small></div>
+        <div class="card red-suit"><b>Q</b><span>♦</span><small>十一</small></div>
+        <div class="card"><b>K</b><span>♠</span><small>十二</small></div>
+        <div class="card red-suit"><b>A</b><span>♥</span><small>十三</small></div>
+        <div class="card"><b>2</b><span>♣</span><small>十四</small></div>
+        <div class="card red-suit"><b>2</b><span>♦</span><small>十五</small></div>
+        <div class="card joker dark"><b>小王</b><small>十六</small></div>
+        <div class="card joker hot"><b>大王</b><small>十七</small></div>
+      </div>
+
+      <nav class="actions" aria-label="出牌操作">
+        <button class="action-btn" type="button">不出</button>
+        <button class="action-btn hint" type="button">提示</button>
+        <button class="action-btn play pixel-cut" type="button">出牌</button>
+      </nav>
+    </section>
+
+  </main>
+</body>
+</html>
